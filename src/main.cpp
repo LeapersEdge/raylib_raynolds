@@ -3,6 +3,8 @@
 #include "game.hpp"
 #include "global_defines.hpp"
 #include "brrrr_node.hpp"
+#include "MyGUI.h"
+#include <chrono>
 
 int main(int argc, char ** argv) 
 {
@@ -22,22 +24,36 @@ int main(int argc, char ** argv)
     Game game(cam, &last_screen_width, &last_screen_height);  
     game.Init();
 
+    MyGUI gui(true, &game);
+
     rclcpp::init(argc, argv);
     rclcpp::executors::MultiThreadedExecutor executor;
     std::shared_ptr<rclcpp::Node> node = std::make_shared<Brrrr_Node>(&game);
     executor.add_node(node);
-    
+ 
+    std::chrono::high_resolution_clock timer;
+    std::chrono::time_point<std::chrono::high_resolution_clock> time_stamp_old;
+    std::chrono::time_point<std::chrono::high_resolution_clock> time_stamp_now;
+    double delta_time;
+    time_stamp_old = timer.now();
+
     while (!window.ShouldClose())
     {
-        game.Update();
+        time_stamp_now = timer.now();
+        using ms = std::chrono::duration<float, std::milli>;
+        delta_time = std::chrono::duration_cast<ms>(time_stamp_now - time_stamp_old).count() / 1000.0;
+        time_stamp_old = time_stamp_now;
+
+        game.Update(delta_time);
         
         BeginDrawing();
         BeginMode2D(cam);
         ClearBackground(WHITE);
         game.Render();
-        game.Post_Update();
+        gui.Render();
         EndMode2D();
         EndDrawing();
+        game.Post_Update();
     }
 
     // UnloadTexture() and CloseWindow() are called automatically.

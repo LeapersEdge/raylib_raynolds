@@ -3,9 +3,10 @@
 #include <raylib.h>
 #include <iostream>
 
-MyGUI::MyGUI(bool dark_theme)
+MyGUI::MyGUI(bool dark_theme, Game* game)
     :
-    open_main_dockspace(true)
+    open_main_dockspace(true),
+    game(game)
 {
     rlImGuiSetup(dark_theme);
 
@@ -92,3 +93,7 @@ void MyGUI::Setup_Main_Docking_Window(bool* open)
     ImGui::End();
 }
 
+void MyGUI::Render_Game_Variables_Window()
+{
+
+}

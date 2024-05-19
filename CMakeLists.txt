@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.19.2)
 
-project(raylib-imgui-template VERSION 0.1)
+project(raylib-raynolds VERSION 0.1)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
@@ -27,16 +27,16 @@ file(GLOB_RECURSE MY_SOURCES CONFIGURE_DEPENDS
     "${THIRD_PARTY}/rlImGui/*.cpp"
 )
 
-add_executable(raylib-imgui-template "${MY_SOURCES}")
+add_executable(raylib-raynolds "${MY_SOURCES}")
 
-target_compile_definitions(raylib-imgui-template PUBLIC ASSETS="${CMAKE_CURRENT_SOURCE_DIR}/assets/")
-target_link_libraries(raylib-imgui-template raylib)
+target_compile_definitions(raylib-raynolds PUBLIC ASSETS="${CMAKE_CURRENT_SOURCE_DIR}/assets/")
+target_link_libraries(raylib-raynolds raylib)
 
-ament_target_dependencies(raylib-imgui-template
+ament_target_dependencies(raylib-raynolds
     rclcpp
     std_msgs
 )
-target_include_directories(raylib-imgui-template PUBLIC
+target_include_directories(raylib-raynolds PUBLIC
     "${CMAKE_CURRENT_SOURCE_DIR}/include/"
     "${THIRD_PARTY}"
     "${THIRD_PARTY}/raylib/include"
@@ -46,12 +46,12 @@ target_include_directories(raylib-imgui-template PUBLIC
     "${THIRD_PARTY}/rlImGui/extras"
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
     $<INSTALL_INTERFACE:include>)
-target_compile_features(raylib-imgui-template PUBLIC c_std_99 cxx_std_17)  # Require C99 and C++17
+target_compile_features(raylib-raynolds PUBLIC c_std_99 cxx_std_17)  # Require C99 and C++17
 
 
 
 install(TARGETS 
-    raylib-imgui-template
+    raylib-raynolds
     DESTINATION lib/${PROJECT_NAME})
 
 ament_package()

@@ -2,16 +2,18 @@
 
 #include "rlImGui.h"
 #include "imgui.h"
+#include "game.hpp"
 
 class MyGUI
 {
 public:
-    MyGUI(bool dark_theme);
+    MyGUI(bool dark_theme, Game* game);
 
     void Render();
     void Shutdown();
 private:
     // private data ------------------------------------
+    Game* game;
 
     // plz no touch this one variable
     bool open_main_dockspace;
@@ -24,6 +26,7 @@ private:
     void HelpMarker(const char* desc);
     void Setup_Main_Docking_Window(bool* open);
 
+    void Render_Game_Variables_Window();
 public:
     // public functions --------------------------------
     MyGUI(MyGUI &other) = delete;
