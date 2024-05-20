@@ -43,6 +43,9 @@ int main(int argc, char ** argv)
         using ms = std::chrono::duration<float, std::milli>;
         delta_time = std::chrono::duration_cast<ms>(time_stamp_now - time_stamp_old).count() / 1000.0;
         time_stamp_old = time_stamp_now;
+        
+        last_screen_width = GetScreenWidth();
+        last_screen_height = GetScreenHeight();
 
         game.Update(delta_time);
         

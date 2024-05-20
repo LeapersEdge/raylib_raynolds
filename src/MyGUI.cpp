@@ -25,7 +25,7 @@ void MyGUI::Render()
     // setting up main windoow (dockable and main menu bar)
     Setup_Main_Docking_Window(&open_main_dockspace);
 
-
+    Render_Game_Variables_Window();
     // ImGui::ShowDemoWindow();
     
 
@@ -95,5 +95,39 @@ void MyGUI::Setup_Main_Docking_Window(bool* open)
 
 void MyGUI::Render_Game_Variables_Window()
 {
+    ImGui::Begin("Parameters");
 
+    ImGui::SliderInt("Number of boids", &game->number_of_boids, 0, 50); 
+    ImGui::SameLine();
+    HelpMarker("Number of boids that are visualized, if reduced, it will remove boids, if increased, it will spawn boids on random location on the screen.");
+
+    ImGui::SliderInt("Cohesion visual range", &game->cohesion_visual_field_radius, 0, 500); 
+    ImGui::SameLine();
+    HelpMarker("Radius of rangine (in pixel units) within which a boid can see other boids for cohesion calculations.");
+    
+    ImGui::SliderInt("Avoidence visual range", &game->avoidence_visual_field_radius, 0, 500); 
+    ImGui::SameLine();
+    HelpMarker("Radius of rangine (in pixel units) within which a boid can see other boids for avoidence calculations.");
+    
+    ImGui::SliderInt("Alignment visual range", &game->alignment_visual_field_radius, 0, 500);
+    ImGui::SameLine();
+    HelpMarker("Radius of rangine (in pixel units) within which a boid can see other boids for alignment calculations.");
+    
+    ImGui::InputDouble("Cohesion delta factor", &game->cohesion_factor);
+    ImGui::SameLine();
+    HelpMarker("Factor which will determine how much of the delta between cohesion (center of all boid positions within visual range) will be tried to match.");
+
+    ImGui::InputDouble("Avoidence delta factor", &game->avoidence_factor);
+    ImGui::SameLine();
+    HelpMarker("Factor which will determine how much of the delta between avoidence (running away from other boids) will be tried to match.");
+    
+    ImGui::InputDouble("Alignment delta factor", &game->alignment_factor);
+    ImGui::SameLine();
+    HelpMarker("Factor which will determine how much of the delta between alignment (average of velocity vectors within visual range) will be tried to match.");
+
+    ImGui::InputDouble("Speed limit", &game->speed_limit);
+    ImGui::SameLine();
+    HelpMarker("Literally just limits the maximum speed of each individual boid.");
+
+    ImGui::End();
 }

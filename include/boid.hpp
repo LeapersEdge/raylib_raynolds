@@ -12,6 +12,7 @@ struct Boid
         : 
         position(0.0, 0.0), 
         velocity(0.0, 0.0),
+        acceleration(0.0, 0.0),
         draw_point_1(-25, -25),
         draw_point_2(25, -25),
         draw_point_3(0, 25)
@@ -20,6 +21,7 @@ struct Boid
         : 
         position(position), 
         velocity(velocity),
+        acceleration(0.0, 0.0),
         draw_point_1(10, 10),
         draw_point_2(-10, 10),
         draw_point_3(0, -10)
@@ -27,6 +29,7 @@ struct Boid
 
     raylib::Vector2 position;
     raylib::Vector2 velocity;
+    raylib::Vector2 acceleration;
 
     raylib::Vector2 draw_point_1;
     raylib::Vector2 draw_point_2;
@@ -41,9 +44,18 @@ struct Boid
         rlPopMatrix();
     }
 
-    void Update(double delta_time)
+    void Update_Position(double delta_time)
     {
+        velocity.x += acceleration.x * delta_time;
+        velocity.y += acceleration.y * delta_time;
+
         position.x += velocity.x * delta_time;
         position.y += velocity.y * delta_time;
+    }
+
+    double Distace_From(const Boid& other_boid)
+    {
+        raylib::Vector2 distance = other_boid.position - this->position;
+        return distance.Length();
     }
 };

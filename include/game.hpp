@@ -4,8 +4,9 @@
 #include "debug.hpp"
 #include "raylib.h"
 #include "raylib-cpp.hpp"
+#include <cmath>
 #include <vector>
-#include <chrono>
+#include <random>
 
 class Game
 {
@@ -18,10 +19,28 @@ public:
     void Update(double delta_time);
     void Render();
     void Post_Update();
+public:
+    // variables for GUI
+    double cohesion_factor = 0.005;
+    double avoidence_factor = 0.05;
+    double alignment_factor = 0.05;
+
+    // all in pixels
+    int cohesion_visual_field_radius = 200;
+    int avoidence_visual_field_radius = 20;
+    int alignment_visual_field_radius = 200;
+
+    float side_angel_view = M_PI;
+    bool limited_side_view = false;
+
+    int number_of_boids = 1;   
+    double speed_limit = 80;
 private:
-    // user funcs
-    
-private:
+    std::random_device rd;
+    std::mt19937 rng;
+    std::uniform_int_distribution<int> int_dist_boid_position_x;
+    std::uniform_int_distribution<int> int_dist_boid_position_y;
+
     // outside variables
     unsigned int *screen_width;
     unsigned int *screen_height;
@@ -30,16 +49,12 @@ private:
     // user variables
     std::vector<Boid> boids;
 
-    // variables for GUI
-    double cohesion_factor = 0.005;
-    double avoidence_factor = 0.05;
-    double alignment_factor = 0.05;
-
-    // all in pixels
-    unsigned int cohesion_visual_field_radius = 200;
-    unsigned int avoidence_visual_field_radius = 20;
-    unsigned int alignment_visual_field_radius = 200;
-
-    unsigned int number_of_boids = 1;
-    void Update_Boids_In_Game();
+    unsigned int last_number_of_boids = 0;
+    void Adjust_Number_Of_Boids();
+    void Update_Boids_Accelerations_In_Game();
+    void Apply_Cohesion(unsigned int boid_index);
+    void Apply_Avoidence(unsigned int boid_index);
+    void Apply_Alignment(unsigned int boid_index);
+    void Limit_Speed(unsigned int boid_index);
+    void Teleport_Boids_Inside_Screen();
 };
