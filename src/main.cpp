@@ -6,10 +6,11 @@
 #include "MyGUI.h"
 #include <chrono>
 
-int main(int argc, char ** argv) 
+int main(int argc, char** argv) 
 {
     int screenWidth = 1280;
-    int screenHeight = 720; 
+    int screenHeight = 720;
+    int PIXELS_PER_METER = 32;
 
     SetConfigFlags(FLAG_WINDOW_RESIZABLE);
     raylib::Window window(screenWidth, screenHeight, "brrrr");
@@ -21,7 +22,7 @@ int main(int argc, char ** argv)
     unsigned int last_screen_width = GetScreenWidth();
     unsigned int last_screen_height = GetScreenHeight();
 
-    Game game(cam, &last_screen_width, &last_screen_height);  
+    Game game(cam, &last_screen_width, &last_screen_height, &PIXELS_PER_METER);  
     game.Init();
 
     MyGUI gui(true, &game);

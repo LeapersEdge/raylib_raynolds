@@ -1,5 +1,7 @@
 #include "MyGUI.h"
+#include "global_defines.hpp"
 #include "imgui.h"
+#include <cmath>
 #include <raylib.h>
 #include <iostream>
 
@@ -101,15 +103,15 @@ void MyGUI::Render_Game_Variables_Window()
     ImGui::SameLine();
     HelpMarker("Number of boids that are visualized, if reduced, it will remove boids, if increased, it will spawn boids on random location on the screen.");
 
-    ImGui::SliderInt("Cohesion visual range", &game->cohesion_visual_field_radius, 0, 500); 
+    ImGui::SliderFloat("Cohesion visual range", &game->cohesion_visual_field_radius, 0, 20.0f); 
     ImGui::SameLine();
     HelpMarker("Radius of rangine (in pixel units) within which a boid can see other boids for cohesion calculations.");
     
-    ImGui::SliderInt("Avoidence visual range", &game->avoidence_visual_field_radius, 0, 500); 
+    ImGui::SliderFloat("Avoidence visual range", &game->avoidence_visual_field_radius, 0, 20.0f); 
     ImGui::SameLine();
     HelpMarker("Radius of rangine (in pixel units) within which a boid can see other boids for avoidence calculations.");
     
-    ImGui::SliderInt("Alignment visual range", &game->alignment_visual_field_radius, 0, 500);
+    ImGui::SliderFloat("Alignment visual range", &game->alignment_visual_field_radius, 0, 20.0f);
     ImGui::SameLine();
     HelpMarker("Radius of rangine (in pixel units) within which a boid can see other boids for alignment calculations.");
     
@@ -128,6 +130,15 @@ void MyGUI::Render_Game_Variables_Window()
     ImGui::InputDouble("Speed limit", &game->speed_limit);
     ImGui::SameLine();
     HelpMarker("Literally just limits the maximum speed of each individual boid.");
+
+    if (ImGui::SliderFloat("Side view angle", &game->side_angel_view_degrees, 0.0f, 180.0f))
+    {
+        game->side_angel_view = game->side_angel_view_degrees / 180.0f * M_PIf;
+    }
+    ImGui::SameLine();
+    HelpMarker("All boids have their viewing radius, side view angle is degrees that will be visible in view radius from in front of the boid. \n\nIMPORTANT: boids looks within side view angle from each side centered on current direction it is heading twords (velocity). \nExample: if side view angle is 130°, total view angle will be 260° with 100° deadzone centered behind the boid");
+
+    ImGui::SliderInt("Pixels per meter", &*game->PIXELS_PER_METER, 0, 256);        
 
     ImGui::End();
 }

@@ -2,6 +2,7 @@
 
 #include "boid.hpp"
 #include "debug.hpp"
+#include "global_defines.hpp"
 #include "raylib.h"
 #include "raylib-cpp.hpp"
 #include <cmath>
@@ -11,7 +12,7 @@
 class Game
 {
 public:
-    Game(raylib::Camera2D& cam, unsigned int *screen_width, unsigned int *screen_height);
+    Game(raylib::Camera2D& cam, unsigned int *screen_width, unsigned int *screen_height, int* PIXELS_PER_METER);
 
     void Init();
     void Shutdown();
@@ -21,25 +22,25 @@ public:
     void Post_Update();
 public:
     // variables for GUI
+    int *PIXELS_PER_METER;
+    
     double cohesion_factor = 0.005;
-    double avoidence_factor = 0.05;
+    double avoidence_factor = 0.5;
     double alignment_factor = 0.05;
 
-    // all in pixels
-    int cohesion_visual_field_radius = 200;
-    int avoidence_visual_field_radius = 20;
-    int alignment_visual_field_radius = 200;
+    float cohesion_visual_field_radius = 200.0f / *PIXELS_PER_METER;
+    float avoidence_visual_field_radius = 35.0f / *PIXELS_PER_METER;
+    float alignment_visual_field_radius = 200.0f / *PIXELS_PER_METER;
 
     float side_angel_view = M_PI;
-    bool limited_side_view = false;
+    float side_angel_view_degrees = 180;
 
     int number_of_boids = 1;   
-    double speed_limit = 80;
+    double speed_limit = 2;
 private:
     std::random_device rd;
     std::mt19937 rng;
-    std::uniform_int_distribution<int> int_dist_boid_position_x;
-    std::uniform_int_distribution<int> int_dist_boid_position_y;
+    std::uniform_real_distribution<double> real_dist_zero_one;
 
     // outside variables
     unsigned int *screen_width;
