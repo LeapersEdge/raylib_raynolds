@@ -54,6 +54,7 @@ int main(int argc, char** argv)
         BeginMode2D(cam);
         ClearBackground(WHITE);
         game.Render();
+        //DrawFPS(0, 0);
         gui.Render();
         EndMode2D();
         EndDrawing();

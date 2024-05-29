@@ -2,8 +2,10 @@
 #include "global_defines.hpp"
 #include "imgui.h"
 #include <cmath>
+#include <cstdio>
 #include <raylib.h>
 #include <iostream>
+#include <string>
 
 MyGUI::MyGUI(bool dark_theme, Game* game)
     :
@@ -28,6 +30,7 @@ void MyGUI::Render()
     Setup_Main_Docking_Window(&open_main_dockspace);
 
     Render_Game_Variables_Window();
+    Render_Individual_Boat_Draw_Settings();
     // ImGui::ShowDemoWindow();
     
 
@@ -99,22 +102,26 @@ void MyGUI::Render_Game_Variables_Window()
 {
     ImGui::Begin("Parameters");
 
-    ImGui::SliderInt("Number of boids", &game->number_of_boids, 0, 50); 
+    ImGui::SliderInt("Number of boids", &game->number_of_boids, 0, game->MAX_NUMBER_OF_BOIDS); 
     ImGui::SameLine();
     HelpMarker("Number of boids that are visualized, if reduced, it will remove boids, if increased, it will spawn boids on random location on the screen.");
 
-    ImGui::SliderFloat("Cohesion visual range", &game->cohesion_visual_field_radius, 0, 20.0f); 
+    ImGui::SliderFloat("Cohesion visual range", &game->cohesion_visual_field_radius, 0, 25.0f); 
     ImGui::SameLine();
     HelpMarker("Radius of rangine (in pixel units) within which a boid can see other boids for cohesion calculations.");
     
-    ImGui::SliderFloat("Avoidence visual range", &game->avoidence_visual_field_radius, 0, 20.0f); 
+    ImGui::SliderFloat("Avoidence visual range", &game->avoidence_visual_field_radius, 0, 25.0f); 
     ImGui::SameLine();
     HelpMarker("Radius of rangine (in pixel units) within which a boid can see other boids for avoidence calculations.");
     
-    ImGui::SliderFloat("Alignment visual range", &game->alignment_visual_field_radius, 0, 20.0f);
+    ImGui::SliderFloat("Alignment visual range", &game->alignment_visual_field_radius, 0, 25.0f);
     ImGui::SameLine();
     HelpMarker("Radius of rangine (in pixel units) within which a boid can see other boids for alignment calculations.");
-    
+   
+    ImGui::SliderFloat("Containment field margin", &game->containment_field_margin, 0.0f, 15.0f);
+    ImGui::SameLine();
+    HelpMarker("Margin from each edge of the screen within which the boid will start getting affected by turn factor to stay within screen limits");
+
     ImGui::InputDouble("Cohesion delta factor", &game->cohesion_factor);
     ImGui::SameLine();
     HelpMarker("Factor which will determine how much of the delta between cohesion (center of all boid positions within visual range) will be tried to match.");
@@ -127,6 +134,10 @@ void MyGUI::Render_Game_Variables_Window()
     ImGui::SameLine();
     HelpMarker("Factor which will determine how much of the delta between alignment (average of velocity vectors within visual range) will be tried to match.");
 
+    ImGui::InputDouble("Turn factor", &game->turn_factor);
+    ImGui::SameLine();
+    HelpMarker("Rate at which velocity will be changed if boid is within containment margin, or better said, if boid is within margin from the edge of the screen");
+
     ImGui::InputDouble("Speed limit", &game->speed_limit);
     ImGui::SameLine();
     HelpMarker("Literally just limits the maximum speed of each individual boid.");
@@ -138,7 +149,217 @@ void MyGUI::Render_Game_Variables_Window()
     ImGui::SameLine();
     HelpMarker("All boids have their viewing radius, side view angle is degrees that will be visible in view radius from in front of the boid. \n\nIMPORTANT: boids looks within side view angle from each side centered on current direction it is heading twords (velocity). \nExample: if side view angle is 130°, total view angle will be 260° with 100° deadzone centered behind the boid");
 
-    ImGui::SliderInt("Pixels per meter", &*game->PIXELS_PER_METER, 0, 256);        
+    ImGui::SliderInt("Pixels per meter", &*game->PIXELS_PER_METER, 0, 256); 
+    ImGui::SameLine();
+    HelpMarker("Number of pixels on screen it takes to be considered 1 meter.");
 
+    ImGui::End();
+}
+
+void MyGUI::Render_Individual_Boat_Draw_Settings()
+{
+    ImGui::Begin("Boid Render Settings");
+    ImGui::Text("Toggle");
+    ImGui::SameLine();
+    if (ImGui::Button("^ all"))
+    {
+        for (unsigned int i = 0; i < game->MAX_NUMBER_OF_BOIDS; i++)
+        {
+            game->draw_boids_cohesion_visual_field[i] ^= 1;
+            game->draw_boids_alignment_visual_field[i] ^= 1;
+            game->draw_boids_avoidence_visual_field[i] ^= 1;
+            game->draw_boids_cohesion_acceleration_vec[i] ^= 1;
+            game->draw_boids_alignment_acceleration_vec[i] ^= 1;
+            game->draw_boids_avoidence_acceleration_vec[i] ^= 1;
+            game->draw_boids_total_acceleration_vec[i] ^= 1;
+        }
+    }
+    ImGui::SameLine();
+    if (ImGui::Button("^ all visual field ranges"))
+    {
+        for (unsigned int i = 0; i < game->MAX_NUMBER_OF_BOIDS; i++)
+        {
+            game->draw_boids_cohesion_visual_field[i] ^= 1;
+            game->draw_boids_alignment_visual_field[i] ^= 1;
+            game->draw_boids_avoidence_visual_field[i] ^= 1;
+        }
+    }
+    ImGui::SameLine();
+    if (ImGui::Button("^ all accelerations"))
+    {
+        for (unsigned int i = 0; i < game->MAX_NUMBER_OF_BOIDS; i++)
+        {
+            game->draw_boids_cohesion_acceleration_vec[i] ^= 1;
+            game->draw_boids_alignment_acceleration_vec[i] ^= 1;
+            game->draw_boids_avoidence_acceleration_vec[i] ^= 1;
+            game->draw_boids_total_acceleration_vec[i] ^= 1;
+        }
+    }
+
+    ImGui::Text("Off   ");
+    ImGui::SameLine();
+    if (ImGui::Button("- all"))
+    {
+        for (unsigned int i = 0; i < game->MAX_NUMBER_OF_BOIDS; i++)
+        {
+            game->draw_boids_cohesion_visual_field[i] = false;
+            game->draw_boids_alignment_visual_field[i] = false;
+            game->draw_boids_avoidence_visual_field[i] = false;
+            game->draw_boids_cohesion_acceleration_vec[i] = false;
+            game->draw_boids_alignment_acceleration_vec[i] = false;
+            game->draw_boids_avoidence_acceleration_vec[i] = false;
+            game->draw_boids_total_acceleration_vec[i] = false;
+        }
+    }
+    ImGui::SameLine();
+    if (ImGui::Button("- all visual field ranges"))
+    {
+        for (unsigned int i = 0; i < game->MAX_NUMBER_OF_BOIDS; i++)
+        {
+            game->draw_boids_cohesion_visual_field[i] = false;
+            game->draw_boids_alignment_visual_field[i] = false;
+            game->draw_boids_avoidence_visual_field[i] = false;
+        }
+    }
+    ImGui::SameLine();
+    if (ImGui::Button("- all accelerations"))
+    {
+        for (unsigned int i = 0; i < game->MAX_NUMBER_OF_BOIDS; i++)
+        {
+            game->draw_boids_cohesion_acceleration_vec[i] = false;
+            game->draw_boids_alignment_acceleration_vec[i] = false;
+            game->draw_boids_avoidence_acceleration_vec[i] = false;
+            game->draw_boids_total_acceleration_vec[i] = false;
+        }
+    }
+
+    ImGui::Text("On    ");
+    ImGui::SameLine();
+    if (ImGui::Button("+ all"))
+    {
+        for (unsigned int i = 0; i < game->MAX_NUMBER_OF_BOIDS; i++)
+        {
+            game->draw_boids_cohesion_visual_field[i] = true;
+            game->draw_boids_alignment_visual_field[i] = true;
+            game->draw_boids_avoidence_visual_field[i] = true;
+            game->draw_boids_cohesion_acceleration_vec[i] = true;
+            game->draw_boids_alignment_acceleration_vec[i] = true;
+            game->draw_boids_avoidence_acceleration_vec[i] = true;
+            game->draw_boids_total_acceleration_vec[i] = true;
+        }
+    }
+    ImGui::SameLine();
+    if (ImGui::Button("+ all visual field ranges"))
+    {
+        for (unsigned int i = 0; i < game->MAX_NUMBER_OF_BOIDS; i++)
+        {
+            game->draw_boids_cohesion_visual_field[i] = true;
+            game->draw_boids_alignment_visual_field[i] = true;
+            game->draw_boids_avoidence_visual_field[i] = true;
+        }
+    }
+    ImGui::SameLine();
+    if (ImGui::Button("+ all accelerations"))
+    {
+        for (unsigned int i = 0; i < game->MAX_NUMBER_OF_BOIDS; i++)
+        {
+            game->draw_boids_cohesion_acceleration_vec[i] = true;
+            game->draw_boids_alignment_acceleration_vec[i] = true;
+            game->draw_boids_avoidence_acceleration_vec[i] = true;
+            game->draw_boids_total_acceleration_vec[i] = true;
+        }
+    }
+
+    ImGui::NewLine();
+
+    ImGui::Text("Cohesion ");
+    if (ImGui::Button("^ all visual field coh"))
+        for (unsigned int i = 0; i < game->MAX_NUMBER_OF_BOIDS; i++)
+            game->draw_boids_cohesion_visual_field[i] ^= 1;
+    ImGui::SameLine();
+    if (ImGui::Button("- all visual field coh"))
+        for (unsigned int i = 0; i < game->MAX_NUMBER_OF_BOIDS; i++)
+            game->draw_boids_cohesion_visual_field[i] = false;
+    ImGui::SameLine();
+    if (ImGui::Button("+ all visual field coh"))
+        for (unsigned int i = 0; i < game->MAX_NUMBER_OF_BOIDS; i++)
+            game->draw_boids_cohesion_visual_field[i] = true;
+    if (ImGui::Button("^ all acceleration coh"))
+        for (unsigned int i = 0; i < game->MAX_NUMBER_OF_BOIDS; i++)
+            game->draw_boids_cohesion_acceleration_vec[i] ^= 1;
+    ImGui::SameLine();
+    if (ImGui::Button("- all acceleration coh"))
+        for (unsigned int i = 0; i < game->MAX_NUMBER_OF_BOIDS; i++)
+            game->draw_boids_cohesion_acceleration_vec[i] = false;
+    ImGui::SameLine();
+    if (ImGui::Button("+ all acceleration coh"))
+        for (unsigned int i = 0; i < game->MAX_NUMBER_OF_BOIDS; i++)
+            game->draw_boids_cohesion_acceleration_vec[i] = true;
+   
+    ImGui::Text("Avoidence");
+    if (ImGui::Button("^ all visual field avo"))
+        for (unsigned int i = 0; i < game->MAX_NUMBER_OF_BOIDS; i++)
+            game->draw_boids_avoidence_visual_field[i] ^= 1;
+    ImGui::SameLine();
+    if (ImGui::Button("- all visual field avo"))
+        for (unsigned int i = 0; i < game->MAX_NUMBER_OF_BOIDS; i++)
+            game->draw_boids_avoidence_visual_field[i] = false;
+    ImGui::SameLine();
+    if (ImGui::Button("+ all visual field avo"))
+        for (unsigned int i = 0; i < game->MAX_NUMBER_OF_BOIDS; i++)
+            game->draw_boids_avoidence_visual_field[i] = true;
+    if (ImGui::Button("^ all acceleration avo"))
+        for (unsigned int i = 0; i < game->MAX_NUMBER_OF_BOIDS; i++)
+            game->draw_boids_avoidence_acceleration_vec[i] ^= 1;
+    ImGui::SameLine();
+    if (ImGui::Button("- all acceleration avo"))
+        for (unsigned int i = 0; i < game->MAX_NUMBER_OF_BOIDS; i++)
+            game->draw_boids_avoidence_acceleration_vec[i] = false;
+    ImGui::SameLine();
+    if (ImGui::Button("+ all acceleration avo"))
+        for (unsigned int i = 0; i < game->MAX_NUMBER_OF_BOIDS; i++)
+            game->draw_boids_avoidence_acceleration_vec[i] = true;
+
+    ImGui::Text("Alignment");
+    if (ImGui::Button("^ all visual field ali"))
+        for (unsigned int i = 0; i < game->MAX_NUMBER_OF_BOIDS; i++)
+            game->draw_boids_alignment_visual_field[i] ^= 1;
+    ImGui::SameLine();
+    if (ImGui::Button("- all visual field ali"))
+        for (unsigned int i = 0; i < game->MAX_NUMBER_OF_BOIDS; i++)
+            game->draw_boids_alignment_visual_field[i] = false;
+    ImGui::SameLine();
+    if (ImGui::Button("+ all visual field ali"))
+        for (unsigned int i = 0; i < game->MAX_NUMBER_OF_BOIDS; i++)
+            game->draw_boids_alignment_visual_field[i] = true;
+    if (ImGui::Button("^ all acceleration ali"))
+        for (unsigned int i = 0; i < game->MAX_NUMBER_OF_BOIDS; i++)
+            game->draw_boids_alignment_acceleration_vec[i] ^= 1;
+    ImGui::SameLine();
+    if (ImGui::Button("- all acceleration ali"))
+        for (unsigned int i = 0; i < game->MAX_NUMBER_OF_BOIDS; i++)
+            game->draw_boids_alignment_acceleration_vec[i] = false;
+    ImGui::SameLine();
+    if (ImGui::Button("+ all acceleration ali"))
+        for (unsigned int i = 0; i < game->MAX_NUMBER_OF_BOIDS; i++)
+            game->draw_boids_alignment_acceleration_vec[i] = true;
+
+    ImGui::NewLine();
+
+    for (unsigned int i = 0; i < game->number_of_boids; i++)
+    {
+        std::string name = "Boid #" + std::to_string(i + 1);
+        if (ImGui::CollapsingHeader(name.c_str()))
+        {
+            ImGui::Checkbox("Render avoidence visual field range", &game->draw_boids_avoidence_visual_field[i]);
+            ImGui::Checkbox("Render cohesion visual field range", &game->draw_boids_cohesion_visual_field[i]);
+            ImGui::Checkbox("Render alignment visual field range", &game->draw_boids_alignment_visual_field[i]);
+            ImGui::NewLine();
+            ImGui::Checkbox("Render avoidence acceleration vector", &game->draw_boids_avoidence_acceleration_vec[i]);
+            ImGui::Checkbox("Render cohesion acceleration vector", &game->draw_boids_cohesion_acceleration_vec[i]);
+            ImGui::Checkbox("Render alignment acceleration vector", &game->draw_boids_alignment_acceleration_vec[i]);
+            ImGui::Checkbox("Render total acceleration vector", &game->draw_boids_total_acceleration_vec[i]);
+        }
+    }
     ImGui::End();
 }

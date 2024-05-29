@@ -27,6 +27,7 @@ private:
     void Setup_Main_Docking_Window(bool* open);
 
     void Render_Game_Variables_Window();
+    void Render_Individual_Boat_Draw_Settings();
 public:
     // public functions --------------------------------
     MyGUI(MyGUI &other) = delete;

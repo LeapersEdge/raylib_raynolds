@@ -21,22 +21,35 @@ public:
     void Render();
     void Post_Update();
 public:
+    static constexpr int MAX_NUMBER_OF_BOIDS = 50;
+    
     // variables for GUI
     int *PIXELS_PER_METER;
     
     double cohesion_factor = 0.005;
     double avoidence_factor = 0.5;
     double alignment_factor = 0.05;
-
+    double turn_factor = 1.0;
+    
     float cohesion_visual_field_radius = 200.0f / *PIXELS_PER_METER;
     float avoidence_visual_field_radius = 35.0f / *PIXELS_PER_METER;
     float alignment_visual_field_radius = 200.0f / *PIXELS_PER_METER;
+    float containment_field_margin = 250.0f / *PIXELS_PER_METER;
 
     float side_angel_view = M_PI;
     float side_angel_view_degrees = 180;
 
     int number_of_boids = 1;   
     double speed_limit = 2;
+
+    bool draw_boids_cohesion_visual_field[MAX_NUMBER_OF_BOIDS];
+    bool draw_boids_alignment_visual_field[MAX_NUMBER_OF_BOIDS];
+    bool draw_boids_avoidence_visual_field[MAX_NUMBER_OF_BOIDS];
+    bool draw_boids_cohesion_acceleration_vec[MAX_NUMBER_OF_BOIDS];
+    bool draw_boids_alignment_acceleration_vec[MAX_NUMBER_OF_BOIDS];
+    bool draw_boids_avoidence_acceleration_vec[MAX_NUMBER_OF_BOIDS];
+    bool draw_boids_total_acceleration_vec[MAX_NUMBER_OF_BOIDS];
+
 private:
     std::random_device rd;
     std::mt19937 rng;
@@ -58,4 +71,5 @@ private:
     void Apply_Alignment(unsigned int boid_index);
     void Limit_Speed(unsigned int boid_index);
     void Teleport_Boids_Inside_Screen();
+    void Apply_Containment_Turn_Field(unsigned int boid_index);
 };

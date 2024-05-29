@@ -1,5 +1,7 @@
 #include "game.hpp"
+#include "Vector2.hpp"
 #include "global_defines.hpp"
+#include <algorithm>
 #include <cstdio>
 #include <raylib.h>
 #include <cmath>
@@ -19,6 +21,17 @@ Game::Game(raylib::Camera2D& cam, unsigned int *screen_width, unsigned int *scre
 void Game::Init()
 {
     Adjust_Number_Of_Boids();
+
+    for (unsigned int i = 0; i < MAX_NUMBER_OF_BOIDS; i++)
+    {
+        draw_boids_cohesion_visual_field[i] = false;
+        draw_boids_alignment_visual_field[i] = false;
+        draw_boids_avoidence_visual_field[i] = false;
+        draw_boids_cohesion_acceleration_vec[i] = false;
+        draw_boids_alignment_acceleration_vec[i] = false;
+        draw_boids_avoidence_acceleration_vec[i] = false;
+        draw_boids_total_acceleration_vec[i] = false;
+    }
 }
 
 void Game::Update(double delta_time)
@@ -38,11 +51,33 @@ void Game::Render()
     //DrawTexture(LoadTextureFromImage(LoadImage(ASSETS "test.png")), 0, 0, WHITE);
     for (unsigned int i = 0; i < boids.size(); i++)
         boids[i].Draw(PIXELS_PER_METER);
-    if (boids.size() != 0)
+    
+    
+    for (unsigned int i = 0; i < boids.size(); i++)
     {
-        DrawCircleLinesV(boids[0].position * *PIXELS_PER_METER, cohesion_visual_field_radius * *PIXELS_PER_METER, BLUE);
-        DrawCircleLinesV(boids[0].position * *PIXELS_PER_METER, alignment_visual_field_radius * *PIXELS_PER_METER, GREEN);
-        DrawCircleLinesV(boids[0].position * *PIXELS_PER_METER, avoidence_visual_field_radius * *PIXELS_PER_METER, RED);
+        raylib::Vector2 pos = boids[i].position * *PIXELS_PER_METER;
+        float angle1 = side_angel_view_degrees + boids[i].Velocity_Angle_Degrees();
+        float angle2 = -side_angel_view_degrees + boids[i].Velocity_Angle_Degrees();
+
+        // TESTME : check if FPS noticably increases when multiplying boolean with radius instead of just doing if braching (branch prediction misses) 
+        if (draw_boids_alignment_visual_field[i])
+            DrawCircleSectorLines(pos, alignment_visual_field_radius * *PIXELS_PER_METER, angle1, angle2, 0, GREEN); 
+        if (draw_boids_cohesion_visual_field[i])
+            DrawCircleSectorLines(pos, cohesion_visual_field_radius * *PIXELS_PER_METER, angle1, angle2, 0, BLUE); 
+        if (draw_boids_avoidence_visual_field[i])
+            DrawCircleSectorLines(pos, avoidence_visual_field_radius * *PIXELS_PER_METER, angle1, angle2, 0, RED); 
+        
+
+        // TESTME : check if FPS noticably increases when multiplying boolean with start and end pos instead of just doing if braching (branch prediction misses) 
+        if (draw_boids_avoidence_acceleration_vec[i])
+            boids[i].Draw_Avoidence_Acceleration(PIXELS_PER_METER);
+        if (draw_boids_cohesion_acceleration_vec[i])
+            boids[i].Draw_Cohesion_Acceleration(PIXELS_PER_METER);
+        if (draw_boids_alignment_acceleration_vec[i])
+            boids[i].Draw_Alignment_Acceleration(PIXELS_PER_METER);
+        if (draw_boids_total_acceleration_vec[i])
+            boids[i].Draw_Total_Acceleration(PIXELS_PER_METER);
+
     }
 }
 
@@ -55,7 +90,10 @@ void Game::Update_Boids_Accelerations_In_Game()
 {
     for (unsigned int i = 0; i < boids.size(); i++)
     {
-        boids[i].acceleration = 0.0;
+        boids[i].acceleration = raylib::Vector2::Zero();
+        boids[i].acceleration_avoidence = raylib::Vector2::Zero();
+        boids[i].acceleration_alignment = raylib::Vector2::Zero();
+        boids[i].acceleration_cohesion = raylib::Vector2::Zero();
         Apply_Cohesion(i);
         Apply_Avoidence(i);
         Apply_Alignment(i);
@@ -83,7 +121,7 @@ void Game::Apply_Cohesion(unsigned int boid_index)
     if (number_of_neightbours > 0)
     {
         center /= number_of_neightbours;
-        boids[boid_index].acceleration += (center - boids[boid_index].position) * cohesion_factor;
+        boids[boid_index].acceleration_cohesion += (center - boids[boid_index].position) * cohesion_factor;
     }
 }
 
@@ -103,7 +141,7 @@ void Game::Apply_Avoidence(unsigned int boid_index)
         }
     }
 
-    boids[boid_index].acceleration -= avoidence_strength * avoidence_factor;
+    boids[boid_index].acceleration_avoidence += avoidence_strength * avoidence_factor;
 }
 
 void Game::Apply_Alignment(unsigned int boid_index)
@@ -127,7 +165,7 @@ void Game::Apply_Alignment(unsigned int boid_index)
     if (number_of_neightbours > 0)
     {
         center /= number_of_neightbours;
-        boids[boid_index].acceleration += (center - boids[boid_index].velocity) * alignment_factor;
+        boids[boid_index].acceleration_alignment += (center - boids[boid_index].velocity) * alignment_factor;
     }
 }
 
@@ -145,14 +183,21 @@ void Game::Adjust_Number_Of_Boids()
     int delta = number_of_boids - last_number_of_boids;
     
     if (delta > 0)
+    {
         for (unsigned int i = 0; i < delta; i++)
+        {
             boids.push_back({
                     { (float)real_dist_zero_one(rng) * *screen_width / *PIXELS_PER_METER, (float)real_dist_zero_one(rng) * *screen_height / *PIXELS_PER_METER }, 
                         { 0.0, 0.0 }
                         });
+        }
+    }
+
     if (delta < 0)
+    {
         for (unsigned int i = 0; i < -delta; i++)
             boids.erase(boids.end());
+    }
 
     last_number_of_boids = number_of_boids;
 }
@@ -169,5 +214,13 @@ void Game::Teleport_Boids_Inside_Screen()
             boids[i].position.y += *screen_height / *PIXELS_PER_METER;
         if (boids[i].position.y > *screen_height / *PIXELS_PER_METER)
             boids[i].position.y -= *screen_height / *PIXELS_PER_METER;
+    }
+}
+
+void Game::Apply_Containment_Turn_Field(unsigned int boid_index)
+{
+    for (unsigned int i = 0; i < boids.size(); i++)
+    {
+        
     }
 }
