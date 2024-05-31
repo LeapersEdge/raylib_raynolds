@@ -37,6 +37,7 @@ void Game::Init()
 void Game::Update(double delta_time)
 {
     Update_Boids_Accelerations_In_Game();
+    Apply_Containment_Turn_Field();
     for (unsigned int i = 0; i < boids.size(); i++)
     {
         boids[i].Update_Velocity(delta_time);
@@ -70,13 +71,13 @@ void Game::Render()
 
         // TESTME : check if FPS noticably increases when multiplying boolean with start and end pos instead of just doing if braching (branch prediction misses) 
         if (draw_boids_avoidence_acceleration_vec[i])
-            boids[i].Draw_Avoidence_Acceleration(PIXELS_PER_METER);
+            boids[i].Draw_Avoidence_Acceleration(PIXELS_PER_METER, draw_acceleration_scale);
         if (draw_boids_cohesion_acceleration_vec[i])
-            boids[i].Draw_Cohesion_Acceleration(PIXELS_PER_METER);
+            boids[i].Draw_Cohesion_Acceleration(PIXELS_PER_METER, draw_acceleration_scale);
         if (draw_boids_alignment_acceleration_vec[i])
-            boids[i].Draw_Alignment_Acceleration(PIXELS_PER_METER);
+            boids[i].Draw_Alignment_Acceleration(PIXELS_PER_METER, draw_acceleration_scale);
         if (draw_boids_total_acceleration_vec[i])
-            boids[i].Draw_Total_Acceleration(PIXELS_PER_METER);
+            boids[i].Draw_Total_Acceleration(PIXELS_PER_METER, draw_acceleration_scale);
 
     }
 }
@@ -94,6 +95,11 @@ void Game::Update_Boids_Accelerations_In_Game()
         boids[i].acceleration_avoidence = raylib::Vector2::Zero();
         boids[i].acceleration_alignment = raylib::Vector2::Zero();
         boids[i].acceleration_cohesion = raylib::Vector2::Zero();
+
+        //boids[i].acceleration /= 1.2;
+        //boids[i].acceleration_avoidence /= 1.2;
+        //boids[i].acceleration_alignment /= 1.2;
+        //boids[i].acceleration_cohesion /= 1.2;
         Apply_Cohesion(i);
         Apply_Avoidence(i);
         Apply_Alignment(i);
@@ -157,7 +163,7 @@ void Game::Apply_Alignment(unsigned int boid_index)
         raylib::Vector2 delta = boids[i].position - boids[boid_index].position;
         if (boids[boid_index].Distace_From(boids[i]) <= alignment_visual_field_radius && std::abs(boids[boid_index].velocity.Angle(delta)) <= side_angel_view)
         {
-            center += boids[i].position; // TODO FIX: wtf, this should be velocity ?
+            center += boids[i].velocity; 
             number_of_neightbours++;
         }
     }
@@ -217,10 +223,17 @@ void Game::Teleport_Boids_Inside_Screen()
     }
 }
 
-void Game::Apply_Containment_Turn_Field(unsigned int boid_index)
+void Game::Apply_Containment_Turn_Field()
 {
     for (unsigned int i = 0; i < boids.size(); i++)
     {
-        
+        if (boids[i].position.x < containment_field_margin)
+            boids[i].acceleration.x += turn_factor;
+        if (boids[i].position.x > *screen_width / *PIXELS_PER_METER - containment_field_margin)
+            boids[i].acceleration.x -= turn_factor;
+        if (boids[i].position.y < containment_field_margin)
+            boids[i].acceleration.y += turn_factor;
+        if (boids[i].position.y > *screen_height / *PIXELS_PER_METER - containment_field_margin)
+            boids[i].acceleration.y -= turn_factor;
     }
 }

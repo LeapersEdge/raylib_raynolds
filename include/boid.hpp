@@ -54,24 +54,24 @@ struct Boid
         rlPopMatrix();
     }
 
-    void Draw_Avoidence_Acceleration(const int* PIXELS_PER_METER)
+    void Draw_Avoidence_Acceleration(const int* PIXELS_PER_METER, const float scale = 1.0f)
     {
-        DrawLineV(this->position * *PIXELS_PER_METER, (this->position - this->acceleration_avoidence) * *PIXELS_PER_METER, RED); 
+        DrawLineV(this->position * *PIXELS_PER_METER, (this->position - this->acceleration_avoidence * scale) * *PIXELS_PER_METER, RED); 
     }
     
-    void Draw_Alignment_Acceleration(const int* PIXELS_PER_METER)
+    void Draw_Alignment_Acceleration(const int* PIXELS_PER_METER, const float scale = 1.0f)
     {
-        DrawLineV(this->position * *PIXELS_PER_METER, (this->position + this->acceleration_alignment) * *PIXELS_PER_METER, GREEN); 
+        DrawLineV(this->position * *PIXELS_PER_METER, (this->position + this->acceleration_alignment * scale) * *PIXELS_PER_METER, GREEN); 
     }
     
-    void Draw_Cohesion_Acceleration(const int* PIXELS_PER_METER)
+    void Draw_Cohesion_Acceleration(const int* PIXELS_PER_METER, const float scale = 1.0f)
     {
-        DrawLineV(this->position * *PIXELS_PER_METER, (this->position + this->acceleration_cohesion) * *PIXELS_PER_METER, SKYBLUE); 
+        DrawLineV(this->position * *PIXELS_PER_METER, (this->position + this->acceleration_cohesion * scale) * *PIXELS_PER_METER, SKYBLUE); 
     }
     
-    void Draw_Total_Acceleration(const int* PIXELS_PER_METER)
+    void Draw_Total_Acceleration(const int* PIXELS_PER_METER, const float scale = 1.0f)
     {
-        DrawLineV(this->position * *PIXELS_PER_METER, (this->position + this->acceleration) * *PIXELS_PER_METER, BLACK); 
+        DrawLineV(this->position * *PIXELS_PER_METER, (this->position + this->acceleration * scale) * *PIXELS_PER_METER, BLACK); 
     }
     
     void Update_Velocity(double delta_time)

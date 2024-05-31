@@ -49,6 +49,7 @@ public:
     bool draw_boids_alignment_acceleration_vec[MAX_NUMBER_OF_BOIDS];
     bool draw_boids_avoidence_acceleration_vec[MAX_NUMBER_OF_BOIDS];
     bool draw_boids_total_acceleration_vec[MAX_NUMBER_OF_BOIDS];
+    float draw_acceleration_scale = 1.0f;
 
 private:
     std::random_device rd;
@@ -71,5 +72,5 @@ private:
     void Apply_Alignment(unsigned int boid_index);
     void Limit_Speed(unsigned int boid_index);
     void Teleport_Boids_Inside_Screen();
-    void Apply_Containment_Turn_Field(unsigned int boid_index);
+    void Apply_Containment_Turn_Field();
 };

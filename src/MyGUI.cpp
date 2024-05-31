@@ -345,6 +345,12 @@ void MyGUI::Render_Individual_Boat_Draw_Settings()
             game->draw_boids_alignment_acceleration_vec[i] = true;
 
     ImGui::NewLine();
+   
+    ImGui::PushItemWidth(150.0f);
+    ImGui::InputFloat("Draw acceleration length multiplier", &game->draw_acceleration_scale);
+    ImGui::PopItemWidth();
+
+    ImGui::NewLine();
 
     for (unsigned int i = 0; i < game->number_of_boids; i++)
     {
