@@ -40,7 +40,8 @@ public:
     float side_angel_view_degrees = 180;
 
     int number_of_boids = 1;   
-    double speed_limit = 2;
+    double speed_limit = 2.0;
+    float minimal_speed = 0.5f;
 
     bool draw_boids_cohesion_visual_field[MAX_NUMBER_OF_BOIDS];
     bool draw_boids_alignment_visual_field[MAX_NUMBER_OF_BOIDS];
@@ -51,6 +52,8 @@ public:
     bool draw_boids_total_acceleration_vec[MAX_NUMBER_OF_BOIDS];
     float draw_acceleration_scale = 1.0f;
 
+    int simulation_speed = 1;
+    void Reset_All_Boid_Ghost_Velocities();
 private:
     std::random_device rd;
     std::mt19937 rng;
@@ -74,3 +77,4 @@ private:
     void Teleport_Boids_Inside_Screen();
     void Apply_Containment_Turn_Field();
 };
+

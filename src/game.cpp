@@ -36,15 +36,18 @@ void Game::Init()
 
 void Game::Update(double delta_time)
 {
-    Update_Boids_Accelerations_In_Game();
-    Apply_Containment_Turn_Field();
-    for (unsigned int i = 0; i < boids.size(); i++)
+    for (int i = 0; i < simulation_speed; i++)
     {
-        boids[i].Update_Velocity(delta_time);
-        Limit_Speed(i);
-        boids[i].Update_Position(delta_time);
+        Update_Boids_Accelerations_In_Game();
+        Apply_Containment_Turn_Field();
+        for (unsigned int i = 0; i < boids.size(); i++)
+        {
+            boids[i].Update_Velocity(delta_time, minimal_speed);
+            Limit_Speed(i);
+            boids[i].Update_Position(delta_time);
+        }
+        Teleport_Boids_Inside_Screen();
     }
-    Teleport_Boids_Inside_Screen();
 }
 
 void Game::Render()
@@ -236,4 +239,10 @@ void Game::Apply_Containment_Turn_Field()
         if (boids[i].position.y > *screen_height / *PIXELS_PER_METER - containment_field_margin)
             boids[i].acceleration.y -= turn_factor;
     }
+}
+
+void Game::Reset_All_Boid_Ghost_Velocities()
+{
+    for (unsigned int i = 0; i < boids.size(); i++)
+        boids[i].ghost_velocity = raylib::Vector2::Zero();
 }

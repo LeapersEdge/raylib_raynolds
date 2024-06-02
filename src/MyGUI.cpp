@@ -108,15 +108,15 @@ void MyGUI::Render_Game_Variables_Window()
 
     ImGui::SliderFloat("Cohesion visual range", &game->cohesion_visual_field_radius, 0, 25.0f); 
     ImGui::SameLine();
-    HelpMarker("Radius of rangine (in pixel units) within which a boid can see other boids for cohesion calculations.");
+    HelpMarker("Radius of rangine (in meter units, meter per pixels is defined in another setting) within which a boid can see other boids for cohesion calculations.");
     
     ImGui::SliderFloat("Avoidence visual range", &game->avoidence_visual_field_radius, 0, 25.0f); 
     ImGui::SameLine();
-    HelpMarker("Radius of rangine (in pixel units) within which a boid can see other boids for avoidence calculations.");
+    HelpMarker("Radius of rangine (in meter units, meter per pixels is defined in another setting) within which a boid can see other boids for avoidence calculations.");
     
     ImGui::SliderFloat("Alignment visual range", &game->alignment_visual_field_radius, 0, 25.0f);
     ImGui::SameLine();
-    HelpMarker("Radius of rangine (in pixel units) within which a boid can see other boids for alignment calculations.");
+    HelpMarker("Radius of rangine (in meter units, meter per pixels is defined in another setting) within which a boid can see other boids for alignment calculations.");
    
     ImGui::SliderFloat("Containment field margin", &game->containment_field_margin, 0.0f, 15.0f);
     ImGui::SameLine();
@@ -152,6 +152,15 @@ void MyGUI::Render_Game_Variables_Window()
     ImGui::SliderInt("Pixels per meter", &*game->PIXELS_PER_METER, 0, 256); 
     ImGui::SameLine();
     HelpMarker("Number of pixels on screen it takes to be considered 1 meter.");
+
+    ImGui::SliderInt("Simulation speed", &game->simulation_speed, 0, 25);
+    ImGui::SameLine();
+    HelpMarker("How many simulation steps will be done within 1 Update loop or in other words in 1 frame.");
+
+    if(ImGui::SliderFloat("Minimal speed", &game->minimal_speed, 0.0f, game->speed_limit))
+        game->Reset_All_Boid_Ghost_Velocities();
+    ImGui::SameLine();
+    HelpMarker("Minimal speed of each individual boid. If speed is lower, the acceleration update goes to ghost_velocity variable, and when ghost velocity variable becomes greater than velocity, it overtakes. Updating this variable resets all ghost_velocitiies.");
 
     ImGui::End();
 }

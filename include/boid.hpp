@@ -19,7 +19,8 @@ struct Boid
         acceleration_alignment(0.0, 0.0),
         draw_point_1(-25, -25),
         draw_point_2(25, -25),
-        draw_point_3(0, 25)
+        draw_point_3(0, 25),
+        ghost_velocity(0.0f)
     {}
     Boid(raylib::Vector2 position, raylib::Vector2 velocity) 
         : 
@@ -31,7 +32,34 @@ struct Boid
         acceleration_alignment(0.0, 0.0),
         draw_point_1(10, 10),
         draw_point_2(-10, 10),
-        draw_point_3(0, -10)
+        draw_point_3(0, -10),
+        ghost_velocity(0.0f)
+    {}
+    Boid(raylib::Vector2 position, float minimal_velocity)
+        : 
+        position(position), 
+        velocity(0.0, 0.0),
+        acceleration(0.0, 0.0),
+        acceleration_avoidence(0.0, 0.0),
+        acceleration_cohesion(0.0, 0.0),
+        acceleration_alignment(0.0, 0.0),
+        draw_point_1(10, 10),
+        draw_point_2(-10, 10),
+        draw_point_3(0, -10),
+        ghost_velocity(0.0f)
+    {}
+    Boid(raylib::Vector2 position, raylib::Vector2 velocity, float minimal_velocity)
+        : 
+        position(position), 
+        velocity(velocity),
+        acceleration(0.0, 0.0),
+        acceleration_avoidence(0.0, 0.0),
+        acceleration_cohesion(0.0, 0.0),
+        acceleration_alignment(0.0, 0.0),
+        draw_point_1(10, 10),
+        draw_point_2(-10, 10),
+        draw_point_3(0, -10),
+        ghost_velocity(0.0f)
     {}
 
     raylib::Vector2 position;
@@ -40,6 +68,7 @@ struct Boid
     raylib::Vector2 acceleration_avoidence;
     raylib::Vector2 acceleration_cohesion;
     raylib::Vector2 acceleration_alignment;
+    raylib::Vector2 ghost_velocity;
 
     raylib::Vector2 draw_point_1;
     raylib::Vector2 draw_point_2;
@@ -74,10 +103,22 @@ struct Boid
         DrawLineV(this->position * *PIXELS_PER_METER, (this->position + this->acceleration * scale) * *PIXELS_PER_METER, BLACK); 
     }
     
-    void Update_Velocity(double delta_time)
+    void Update_Velocity(double delta_time, float minimal_velocity)
     {
         this->acceleration += this->acceleration_cohesion + this->acceleration_alignment - this->acceleration_avoidence; 
-        this->velocity += this->acceleration * delta_time;
+        raylib::Vector2 velocity_increment = this->acceleration * delta_time;
+        this->velocity += velocity_increment;
+
+        if (this->velocity.LengthSqr() < (minimal_velocity*minimal_velocity + 0.05f*0.05f))
+        {
+            this->velocity = this->velocity.Normalize() * minimal_velocity;
+            this->ghost_velocity += velocity_increment;
+            if (this->ghost_velocity.LengthSqr() > (minimal_velocity*minimal_velocity + 0.05f*0.05f))
+            {
+                this->velocity = ghost_velocity;
+                ghost_velocity = raylib::Vector2::Zero();
+            }
+        }
     }
 
     void Update_Position(double delta_time)
