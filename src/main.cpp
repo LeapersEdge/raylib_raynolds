@@ -5,6 +5,9 @@
 #include "brrrr_node.hpp"
 #include "MyGUI.h"
 #include <chrono>
+#include <future>
+
+void spin(rclcpp::executors::MultiThreadedExecutor* executor);
 
 int main(int argc, char** argv) 
 {
@@ -31,6 +34,7 @@ int main(int argc, char** argv)
     rclcpp::executors::MultiThreadedExecutor executor;
     std::shared_ptr<rclcpp::Node> node = std::make_shared<Brrrr_Node>(&game);
     executor.add_node(node);
+    auto future_handler = std::async(std::launch::async, spin, &executor);
  
     std::chrono::high_resolution_clock timer;
     std::chrono::time_point<std::chrono::high_resolution_clock> time_stamp_old;
@@ -66,4 +70,9 @@ int main(int argc, char** argv)
     rclcpp::shutdown();
 
     return 0;
+}
+
+void spin(rclcpp::executors::MultiThreadedExecutor* executor)
+{
+    executor->spin();
 }
