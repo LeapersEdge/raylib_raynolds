@@ -5,6 +5,7 @@
 #include <cstdio>
 #include <raylib.h>
 #include <cmath>
+#include <thread>
 
 Game::Game(raylib::Camera2D& cam, unsigned int *screen_width, unsigned int *screen_height, int* PIXELS_PER_METER)
     :
@@ -92,13 +93,33 @@ void Game::Post_Update()
 
 void Game::Update_Boids_Accelerations_In_Game()
 {
-    for (unsigned int i = 0; i < boids.size(); i++)
+    const unsigned int num_threads = std::thread::hardware_concurrency();
+    const unsigned int num_boids = boids.size();
+    const unsigned int chunk_size = num_boids / num_threads;
+
+    std::vector<std::thread> threads;
+    
+    for (unsigned int i = 0; i < num_threads; ++i)
+    {
+        unsigned int start = i * chunk_size;
+        unsigned int end = (i == num_threads - 1) ? num_boids : (i + 1) * chunk_size;
+
+        threads.emplace_back(&Game::Update_Boids_Accelerations_Chunk, this, start, end);
+    }
+
+    for (std::thread &t : threads)
+        t.join();
+}
+
+void Game::Update_Boids_Accelerations_Chunk(unsigned int start, unsigned int end)
+{
+    for (unsigned int i = start; i < end; ++i)
     {
         boids[i].acceleration = raylib::Vector2::Zero();
         boids[i].acceleration_avoidence = raylib::Vector2::Zero();
         boids[i].acceleration_alignment = raylib::Vector2::Zero();
         boids[i].acceleration_cohesion = raylib::Vector2::Zero();
-
+        
         //boids[i].acceleration /= 1.2;
         //boids[i].acceleration_avoidence /= 1.2;
         //boids[i].acceleration_alignment /= 1.2;
