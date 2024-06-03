@@ -109,16 +109,8 @@ struct Boid
         raylib::Vector2 velocity_increment = this->acceleration * delta_time;
         this->velocity += velocity_increment;
 
-        if (this->velocity.LengthSqr() < (minimal_velocity*minimal_velocity + 0.05f*0.05f))
-        {
+        if (this->velocity.LengthSqr() < minimal_velocity*minimal_velocity)
             this->velocity = this->velocity.Normalize() * minimal_velocity;
-            this->ghost_velocity += velocity_increment;
-            if (this->ghost_velocity.LengthSqr() > (minimal_velocity*minimal_velocity + 0.05f*0.05f))
-            {
-                this->velocity = ghost_velocity;
-                ghost_velocity = raylib::Vector2::Zero();
-            }
-        }
     }
 
     void Update_Position(double delta_time)
@@ -131,6 +123,12 @@ struct Boid
     {
         raylib::Vector2 distance = other_boid.position - this->position;
         return distance.Length();
+    }
+
+    double Other_Boid_Within_Radius(const Boid& other_boid, const double radius)
+    {
+        raylib::Vector2 distance = other_boid.position - this->position;
+        return distance.LengthSqr() <= (radius * radius);
     }
     
     float Velocity_Angle_Rad()

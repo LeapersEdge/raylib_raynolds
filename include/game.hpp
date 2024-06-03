@@ -21,14 +21,14 @@ public:
     void Render();
     void Post_Update();
 public:
-    static constexpr int MAX_NUMBER_OF_BOIDS = 50;
+    static constexpr int MAX_NUMBER_OF_BOIDS = 100;
     
     // variables for GUI
     int *PIXELS_PER_METER;
     
-    double cohesion_factor = 0.005;
+    double cohesion_factor = 0.050;
     double avoidence_factor = 0.5;
-    double alignment_factor = 0.05;
+    double alignment_factor = 0.50;
     double turn_factor = 1.0;
     
     float cohesion_visual_field_radius = 200.0f / *PIXELS_PER_METER;
@@ -41,7 +41,7 @@ public:
 
     int number_of_boids = 1;   
     double speed_limit = 2.0;
-    float minimal_speed = 0.5f;
+    float minimal_speed = 0.95f;
 
     bool draw_boids_cohesion_visual_field[MAX_NUMBER_OF_BOIDS];
     bool draw_boids_alignment_visual_field[MAX_NUMBER_OF_BOIDS];
