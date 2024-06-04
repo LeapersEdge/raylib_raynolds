@@ -39,7 +39,11 @@ void Game::Update(double delta_time)
 {
     for (int i = 0; i < simulation_speed; i++)
     {
-        Update_Boids_Accelerations_In_Game();
+        if (multithread)
+            Update_Boids_Accelerations_In_Game_Multithread();
+        else
+            Update_Boids_Accelerations_In_Game();
+
         Apply_Containment_Turn_Field();
         for (unsigned int i = 0; i < boids.size(); i++)
         {
@@ -92,6 +96,25 @@ void Game::Post_Update()
 }
 
 void Game::Update_Boids_Accelerations_In_Game()
+{
+    for (unsigned int i = 0; i < boids.size(); ++i)
+    {
+        boids[i].acceleration = raylib::Vector2::Zero();
+        boids[i].acceleration_avoidence = raylib::Vector2::Zero();
+        boids[i].acceleration_alignment = raylib::Vector2::Zero();
+        boids[i].acceleration_cohesion = raylib::Vector2::Zero();
+        
+        //boids[i].acceleration /= 1.2;
+        //boids[i].acceleration_avoidence /= 1.2;
+        //boids[i].acceleration_alignment /= 1.2;
+        //boids[i].acceleration_cohesion /= 1.2;
+        Apply_Cohesion(i);
+        Apply_Avoidence(i);
+        Apply_Alignment(i);
+    }
+}
+
+void Game::Update_Boids_Accelerations_In_Game_Multithread()
 {
     const unsigned int num_threads = std::thread::hardware_concurrency();
     const unsigned int num_boids = boids.size();

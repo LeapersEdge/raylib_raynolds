@@ -50,7 +50,7 @@ target_compile_features(raylib-raynolds PUBLIC c_std_99 cxx_std_17)  # Require C
 
 
 
-install(TARGETS 
+install(TARGETS
     raylib-raynolds
     DESTINATION lib/${PROJECT_NAME})
 

@@ -160,7 +160,7 @@ void MyGUI::Render_Game_Variables_Window()
     if(ImGui::SliderFloat("Minimal speed", &game->minimal_speed, 0.0f, game->speed_limit))
         game->Reset_All_Boid_Ghost_Velocities();
     ImGui::SameLine();
-    HelpMarker("Minimal speed of each individual boid. If speed is lower, the acceleration update goes to ghost_velocity variable, and when ghost velocity variable becomes greater than velocity, it overtakes. Updating this variable resets all ghost_velocitiies.");
+    HelpMarker("Minimal speed of each individual boid.");
 
     ImGui::End();
 }
@@ -358,6 +358,10 @@ void MyGUI::Render_Individual_Boat_Draw_Settings()
     ImGui::PushItemWidth(150.0f);
     ImGui::InputFloat("Draw acceleration length multiplier", &game->draw_acceleration_scale);
     ImGui::PopItemWidth();
+
+    ImGui::NewLine();
+
+    ImGui::Checkbox("Multithread", &game->multithread);
 
     ImGui::NewLine();
 

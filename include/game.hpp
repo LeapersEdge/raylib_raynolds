@@ -54,6 +54,8 @@ public:
 
     int simulation_speed = 1;
     void Reset_All_Boid_Ghost_Velocities();
+
+    bool multithread = false;
 private:
     std::random_device rd;
     std::mt19937 rng;
@@ -70,6 +72,7 @@ private:
     unsigned int last_number_of_boids = 0;
     void Adjust_Number_Of_Boids();
     void Update_Boids_Accelerations_In_Game();
+    void Update_Boids_Accelerations_In_Game_Multithread();
     void Update_Boids_Accelerations_Chunk(unsigned int start, unsigned int end);
     void Apply_Cohesion(unsigned int boid_index);
     void Apply_Avoidence(unsigned int boid_index);
