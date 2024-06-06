@@ -42,6 +42,7 @@ public:
     int number_of_boids = 1;   
     double speed_limit = 2.0;
     float minimal_speed = 0.95f;
+    double angular_power = 1.5f;
 
     bool draw_boids_cohesion_visual_field[MAX_NUMBER_OF_BOIDS];
     bool draw_boids_alignment_visual_field[MAX_NUMBER_OF_BOIDS];
@@ -53,7 +54,6 @@ public:
     float draw_acceleration_scale = 1.0f;
 
     int simulation_speed = 1;
-    void Reset_All_Boid_Ghost_Velocities();
 
     bool multithread = false;
 private:

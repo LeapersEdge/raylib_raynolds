@@ -1,6 +1,5 @@
 #include "brrrr_node.hpp"
 #include <chrono>
-#include <std_msgs/msg/detail/string__struct.hpp>
 #include <string>
 
 Brrrr_Node::Brrrr_Node(Game *game)

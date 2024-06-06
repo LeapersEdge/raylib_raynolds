@@ -49,7 +49,7 @@ void Game::Update(double delta_time)
         {
             boids[i].Update_Velocity(delta_time, minimal_speed);
             Limit_Speed(i);
-            boids[i].Update_Position(delta_time);
+            boids[i].Update_Position(delta_time, angular_power);
         }
         Teleport_Boids_Inside_Screen();
     }
@@ -285,8 +285,3 @@ void Game::Apply_Containment_Turn_Field()
     }
 }
 
-void Game::Reset_All_Boid_Ghost_Velocities()
-{
-    for (unsigned int i = 0; i < boids.size(); i++)
-        boids[i].ghost_velocity = raylib::Vector2::Zero();
-}

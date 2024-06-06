@@ -157,10 +157,14 @@ void MyGUI::Render_Game_Variables_Window()
     ImGui::SameLine();
     HelpMarker("How many simulation steps will be done within 1 Update loop or in other words in 1 frame.");
 
-    if(ImGui::SliderFloat("Minimal speed", &game->minimal_speed, 0.0f, game->speed_limit))
-        game->Reset_All_Boid_Ghost_Velocities();
+    ImGui::SliderFloat("Minimal speed", &game->minimal_speed, 0.0f, game->speed_limit);
     ImGui::SameLine();
     HelpMarker("Minimal speed of each individual boid.");
+    
+    ImGui::InputDouble("Angular power", &game->angular_power);
+    ImGui::SameLine();
+    HelpMarker("Power of rate at which an individual boid can change their angle trying to match desired speed. (angular velocity factor)");
+
 
     ImGui::End();
 }
