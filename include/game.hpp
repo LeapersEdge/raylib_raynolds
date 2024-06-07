@@ -56,6 +56,7 @@ public:
     int simulation_speed = 1;
 
     bool multithread = false;
+    bool behave_angular_velocity = true;
 private:
     std::random_device rd;
     std::mt19937 rng;

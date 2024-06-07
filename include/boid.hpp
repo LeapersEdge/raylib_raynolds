@@ -114,13 +114,20 @@ struct Boid
             this->velocity = this->velocity.Normalize() * minimal_velocity;
     }
 
-    void Update_Position(double delta_time, double angular_power)
+    void Update_Position_Angular(double delta_time, double angular_power)
     {
         double linear_velocity = this->velocity.Length();
         double angular_velocity = (fmod(std::atan2(velocity.y, velocity.x) - theta + M_PI, 2 * M_PI) - M_PI) * angular_power;
         this->theta += angular_velocity * delta_time;
         this->position.x += linear_velocity * std::cos(this->theta) * delta_time;
         this->position.y += linear_velocity * std::sin(this->theta) * delta_time;
+    }
+
+    void Update_Position(double delta_time)
+    {
+        theta = std::atan2(this->velocity.y, this->velocity.x);
+        this->position.x += this->velocity.x * delta_time;
+        this->position.y += this->velocity.y * delta_time;
     }
 
     double Distace_From(const Boid& other_boid)

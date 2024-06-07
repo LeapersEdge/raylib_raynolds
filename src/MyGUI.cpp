@@ -165,6 +165,9 @@ void MyGUI::Render_Game_Variables_Window()
     ImGui::SameLine();
     HelpMarker("Power of rate at which an individual boid can change their angle trying to match desired speed. (angular velocity factor)");
 
+    ImGui::Checkbox("Angular system", &game->behave_angular_velocity);
+    ImGui::SameLine();
+    HelpMarker("If on, boids will behave with angular velocity system.");
 
     ImGui::End();
 }

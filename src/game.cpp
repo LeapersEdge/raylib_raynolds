@@ -49,7 +49,9 @@ void Game::Update(double delta_time)
         {
             boids[i].Update_Velocity(delta_time, minimal_speed);
             Limit_Speed(i);
-            boids[i].Update_Position(delta_time, angular_power);
+
+            if (behave_angular_velocity)    boids[i].Update_Position_Angular(delta_time, angular_power);
+            else                            boids[i].Update_Position(delta_time);
         }
         Teleport_Boids_Inside_Screen();
     }
