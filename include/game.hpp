@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Vector2.hpp"
 #include "boid.hpp"
 #include "debug.hpp"
 #include "global_defines.hpp"
@@ -57,6 +58,8 @@ public:
 
     bool multithread = false;
     bool behave_angular_velocity = true;
+
+    void Update_All_Boids_Positions(unsigned int boid_index, raylib::Vector2 position, double theta);
 private:
     std::random_device rd;
     std::mt19937 rng;

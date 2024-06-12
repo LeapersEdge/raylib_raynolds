@@ -166,9 +166,13 @@ void Game::Apply_Cohesion(unsigned int boid_index)
             continue;
 
         raylib::Vector2 delta = boids[i].position - boids[boid_index].position;
-        if (boids[boid_index].Distace_From(boids[i]) <= cohesion_visual_field_radius && std::abs(boids[boid_index].velocity.Angle(delta)) <= side_angel_view)
+
+        // is within radius? 
+        // is within not cropped out part of the circle relative to current direction?
+        if (delta.Length() <= cohesion_visual_field_radius && 
+            std::abs(boids[boid_index].velocity.Angle(delta)) <= side_angel_view)
         {
-            center += boids[i].position;
+            center += delta;
             number_of_neightbours++;
         }
     }
@@ -176,12 +180,13 @@ void Game::Apply_Cohesion(unsigned int boid_index)
     if (number_of_neightbours > 0)
     {
         center /= number_of_neightbours;
-        boids[boid_index].acceleration_cohesion += (center - boids[boid_index].position) * cohesion_factor;
+        boids[boid_index].acceleration_cohesion += center * cohesion_factor;
     }
 }
 
 void Game::Apply_Avoidence(unsigned int boid_index)
 {
+    // sum of all avoidence forces that each boid in swarm applies to boid in boid_index
     raylib::Vector2 avoidence_strength(0.0, 0.0);
 
     for (unsigned int i = 0; i < boids.size(); i++)
@@ -189,8 +194,13 @@ void Game::Apply_Avoidence(unsigned int boid_index)
         if (i == boid_index)
             continue;
 
+        // order is not inverse of this, vector direction is handeled by Boid::Update_Velocity
         raylib::Vector2 delta = boids[i].position - boids[boid_index].position;
-        if (boids[boid_index].Distace_From(boids[i]) <= avoidence_visual_field_radius && std::abs(boids[boid_index].velocity.Angle(delta)) <= side_angel_view)
+
+        // is within radius? 
+        // is within not cropped out part of the circle relative to current direction?
+        if (delta.Length() <= avoidence_visual_field_radius &&                                 
+            std::abs(boids[boid_index].velocity.Angle(delta)) <= side_angel_view)  
         {
             avoidence_strength += delta / delta.LengthSqr();
         }
@@ -210,9 +220,13 @@ void Game::Apply_Alignment(unsigned int boid_index)
             continue;
 
         raylib::Vector2 delta = boids[i].position - boids[boid_index].position;
-        if (boids[boid_index].Distace_From(boids[i]) <= alignment_visual_field_radius && std::abs(boids[boid_index].velocity.Angle(delta)) <= side_angel_view)
+
+        // is within radius? 
+        // is within not cropped out part of the circle relative to current direction?
+        if (delta.Length() <= alignment_visual_field_radius && 
+            std::abs(boids[boid_index].velocity.Angle(delta)) <= side_angel_view)
         {
-            center += boids[i].velocity; 
+            center += boids[i].velocity - boids[boid_index].velocity;
             number_of_neightbours++;
         }
     }
@@ -220,7 +234,7 @@ void Game::Apply_Alignment(unsigned int boid_index)
     if (number_of_neightbours > 0)
     {
         center /= number_of_neightbours;
-        boids[boid_index].acceleration_alignment += (center - boids[boid_index].velocity) * alignment_factor;
+        boids[boid_index].acceleration_alignment += center * alignment_factor;
     }
 }
 
@@ -287,3 +301,8 @@ void Game::Apply_Containment_Turn_Field()
     }
 }
 
+void Game::Update_All_Boids_Positions(unsigned int boid_index, raylib::Vector2 position, double theta)
+{
+    boids[boid_index].position = position;
+    boids[boid_index].theta = theta;
+}

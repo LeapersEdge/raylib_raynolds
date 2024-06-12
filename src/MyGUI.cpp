@@ -149,7 +149,7 @@ void MyGUI::Render_Game_Variables_Window()
     ImGui::SameLine();
     HelpMarker("All boids have their viewing radius, side view angle is degrees that will be visible in view radius from in front of the boid. \n\nIMPORTANT: boids looks within side view angle from each side centered on current direction it is heading twords (velocity). \nExample: if side view angle is 130°, total view angle will be 260° with 100° deadzone centered behind the boid");
 
-    ImGui::SliderInt("Pixels per meter", &*game->PIXELS_PER_METER, 0, 256); 
+    ImGui::SliderInt("Pixels per meter", &*game->PIXELS_PER_METER, 1, 256); 
     ImGui::SameLine();
     HelpMarker("Number of pixels on screen it takes to be considered 1 meter.");
 
