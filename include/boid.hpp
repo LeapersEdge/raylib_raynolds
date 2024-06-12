@@ -18,9 +18,9 @@ struct Boid
         acceleration_avoidence(0.0, 0.0),
         acceleration_cohesion(0.0, 0.0),
         acceleration_alignment(0.0, 0.0),
-        draw_point_1(-25, -25),
-        draw_point_2(25, -25),
-        draw_point_3(0, 25),
+        draw_point_1(10, 10),
+        draw_point_2(-10, 10),
+        draw_point_3(0, -10),
         theta(0.0)
     {}
     Boid(raylib::Vector2 position, raylib::Vector2 velocity) 

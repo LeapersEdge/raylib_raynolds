@@ -32,6 +32,8 @@ void Game::Init()
         draw_boids_alignment_acceleration_vec[i] = false;
         draw_boids_avoidence_acceleration_vec[i] = false;
         draw_boids_total_acceleration_vec[i] = false;
+        boids[i].position = raylib::Vector2::Zero();
+        boids[i].theta = 0.0;
     }
 }
 
@@ -45,7 +47,7 @@ void Game::Update(double delta_time)
             Update_Boids_Accelerations_In_Game();
 
         Apply_Containment_Turn_Field();
-        for (unsigned int i = 0; i < boids.size(); i++)
+        for (unsigned int i = 0; i < last_number_of_boids; i++)
         {
             boids[i].Update_Velocity(delta_time, minimal_speed);
             Limit_Speed(i);
@@ -60,11 +62,11 @@ void Game::Update(double delta_time)
 void Game::Render()
 {
     //DrawTexture(LoadTextureFromImage(LoadImage(ASSETS "test.png")), 0, 0, WHITE);
-    for (unsigned int i = 0; i < boids.size(); i++)
+    for (unsigned int i = 0; i < last_number_of_boids; i++)
         boids[i].Draw(PIXELS_PER_METER);
     
     
-    for (unsigned int i = 0; i < boids.size(); i++)
+    for (unsigned int i = 0; i < last_number_of_boids; i++)
     {
         raylib::Vector2 pos = boids[i].position * *PIXELS_PER_METER;
         float angle1 = side_angel_view_degrees + boids[i].Velocity_Angle_Degrees();
@@ -99,7 +101,7 @@ void Game::Post_Update()
 
 void Game::Update_Boids_Accelerations_In_Game()
 {
-    for (unsigned int i = 0; i < boids.size(); ++i)
+    for (unsigned int i = 0; i < last_number_of_boids; ++i)
     {
         boids[i].acceleration = raylib::Vector2::Zero();
         boids[i].acceleration_avoidence = raylib::Vector2::Zero();
@@ -119,7 +121,7 @@ void Game::Update_Boids_Accelerations_In_Game()
 void Game::Update_Boids_Accelerations_In_Game_Multithread()
 {
     const unsigned int num_threads = std::thread::hardware_concurrency();
-    const unsigned int num_boids = boids.size();
+    const unsigned int num_boids = last_number_of_boids;
     const unsigned int chunk_size = num_boids / num_threads;
 
     std::vector<std::thread> threads;
@@ -160,7 +162,7 @@ void Game::Apply_Cohesion(unsigned int boid_index)
     raylib::Vector2 center(0.0, 0.0);
     unsigned int number_of_neightbours = 0;
 
-    for (unsigned int i = 0; i < boids.size(); i++)
+    for (unsigned int i = 0; i < last_number_of_boids; i++)
     {
         if (i == boid_index)
             continue;
@@ -189,7 +191,7 @@ void Game::Apply_Avoidence(unsigned int boid_index)
     // sum of all avoidence forces that each boid in swarm applies to boid in boid_index
     raylib::Vector2 avoidence_strength(0.0, 0.0);
 
-    for (unsigned int i = 0; i < boids.size(); i++)
+    for (unsigned int i = 0; i < last_number_of_boids; i++)
     {
         if (i == boid_index)
             continue;
@@ -214,7 +216,7 @@ void Game::Apply_Alignment(unsigned int boid_index)
     raylib::Vector2 center(0.0, 0.0);
     unsigned int number_of_neightbours = 0;
 
-    for (unsigned int i = 0; i < boids.size(); i++)
+    for (unsigned int i = 0; i < last_number_of_boids; i++)
     {
         if (i == boid_index)
             continue;
@@ -255,17 +257,11 @@ void Game::Adjust_Number_Of_Boids()
     {
         for (unsigned int i = 0; i < delta; i++)
         {
-            boids.push_back({
-                    { (float)real_dist_zero_one(rng) * *screen_width / *PIXELS_PER_METER, (float)real_dist_zero_one(rng) * *screen_height / *PIXELS_PER_METER }, 
-                        { 0.0, 0.0 }
-                        });
+            boids[i + last_number_of_boids].position.x = (float)real_dist_zero_one(rng) * *screen_width / *PIXELS_PER_METER;
+            boids[i + last_number_of_boids].position.y = (float)real_dist_zero_one(rng) * *screen_height / *PIXELS_PER_METER;
+            boids[i + last_number_of_boids].velocity.x = 0.0;
+            boids[i + last_number_of_boids].velocity.y = 0.0;
         }
-    }
-
-    if (delta < 0)
-    {
-        for (unsigned int i = 0; i < -delta; i++)
-            boids.erase(boids.end());
     }
 
     last_number_of_boids = number_of_boids;
@@ -273,7 +269,7 @@ void Game::Adjust_Number_Of_Boids()
 
 void Game::Teleport_Boids_Inside_Screen()
 {
-    for (unsigned int i = 0; i < boids.size(); i++)
+    for (unsigned int i = 0; i < last_number_of_boids; i++)
     {
         if (boids[i].position.x < 0)
             boids[i].position.x += *screen_width / *PIXELS_PER_METER;
@@ -288,7 +284,7 @@ void Game::Teleport_Boids_Inside_Screen()
 
 void Game::Apply_Containment_Turn_Field()
 {
-    for (unsigned int i = 0; i < boids.size(); i++)
+    for (unsigned int i = 0; i < last_number_of_boids; i++)
     {
         if (boids[i].position.x < containment_field_margin)
             boids[i].acceleration.x += turn_factor;

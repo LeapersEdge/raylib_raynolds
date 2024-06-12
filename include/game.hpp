@@ -71,7 +71,7 @@ private:
     raylib::Camera2D& cam;
 
     // user variables
-    std::vector<Boid> boids;
+    Boid boids[MAX_NUMBER_OF_BOIDS];
 
     unsigned int last_number_of_boids = 0;
     void Adjust_Number_Of_Boids();
