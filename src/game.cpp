@@ -167,7 +167,9 @@ void Game::Apply_Cohesion(unsigned int boid_index)
         if (i == boid_index)
             continue;
 
-        raylib::Vector2 delta = boids[i].position - boids[boid_index].position;
+        raylib::Vector2 delta;
+        delta.x = boids[i].position.x - boids[boid_index].position.x;
+        delta.y = boids[i].position.y - boids[boid_index].position.y;
 
         // is within radius? 
         // is within not cropped out part of the circle relative to current direction?
@@ -197,7 +199,10 @@ void Game::Apply_Avoidence(unsigned int boid_index)
             continue;
 
         // order is not inverse of this, vector direction is handeled by Boid::Update_Velocity
-        raylib::Vector2 delta = boids[i].position - boids[boid_index].position;
+        raylib::Vector2 delta;
+        delta.x = boids[i].position.x - boids[boid_index].position.x;
+        delta.y = boids[i].position.y - boids[boid_index].position.y;
+
 
         // is within radius? 
         // is within not cropped out part of the circle relative to current direction?
@@ -221,7 +226,10 @@ void Game::Apply_Alignment(unsigned int boid_index)
         if (i == boid_index)
             continue;
 
-        raylib::Vector2 delta = boids[i].position - boids[boid_index].position;
+        raylib::Vector2 delta;
+        delta.x = boids[i].position.x - boids[boid_index].position.x;
+        delta.y = boids[i].position.y - boids[boid_index].position.y;
+
 
         // is within radius? 
         // is within not cropped out part of the circle relative to current direction?
@@ -252,7 +260,7 @@ void Game::Adjust_Number_Of_Boids()
         return;
 
     int delta = number_of_boids - last_number_of_boids;
-    
+
     if (delta > 0)
     {
         for (unsigned int i = 0; i < delta; i++)

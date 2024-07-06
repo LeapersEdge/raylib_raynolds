@@ -18,7 +18,7 @@ int main(int argc, char** argv)
     SetConfigFlags(FLAG_WINDOW_RESIZABLE);
     raylib::Window window(screenWidth, screenHeight, "brrrr");
 
-    SetTargetFPS(60);
+    //SetTargetFPS(60);
 
     raylib::Camera2D cam({0.0f, 0.0f}, {0.0f, 0.0f}, 0.0f, 1.0f);
 
@@ -59,8 +59,8 @@ int main(int argc, char** argv)
         ClearBackground(WHITE);
         game.Render();
         DrawFPS(0, 0);
-        gui.Render();
         EndMode2D();
+        gui.Render();
         EndDrawing();
         game.Post_Update();
     }

@@ -40,7 +40,7 @@ public:
     float side_angel_view = M_PI;
     float side_angel_view_degrees = 180;
 
-    int number_of_boids = 1;   
+    int number_of_boids = 100;   
     double speed_limit = 2.0;
     float minimal_speed = 0.95f;
     double angular_power = 1.5f;
@@ -54,10 +54,10 @@ public:
     bool draw_boids_total_acceleration_vec[MAX_NUMBER_OF_BOIDS];
     float draw_acceleration_scale = 1.0f;
 
-    int simulation_speed = 1;
+    int simulation_speed = 25;
 
-    bool multithread = false;
-    bool behave_angular_velocity = true;
+    bool multithread = true;
+    bool behave_angular_velocity = false;
 
     void Update_All_Boids_Positions(unsigned int boid_index, raylib::Vector2 position, double theta);
 private:
@@ -73,7 +73,7 @@ private:
     // user variables
     Boid boids[MAX_NUMBER_OF_BOIDS];
 
-    unsigned int last_number_of_boids = 0;
+    unsigned int last_number_of_boids = 100;
     void Adjust_Number_Of_Boids();
     void Update_Boids_Accelerations_In_Game();
     void Update_Boids_Accelerations_In_Game_Multithread();
