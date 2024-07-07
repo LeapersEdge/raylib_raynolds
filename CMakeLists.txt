@@ -40,7 +40,6 @@ target_include_directories(raylib-raynolds PUBLIC
     "${CMAKE_CURRENT_SOURCE_DIR}/include/"
     "${THIRD_PARTY}"
     "${THIRD_PARTY}/raylib/include"
-    "${THIRD_PARTY}/raylib-cpp/include"
     "${THIRD_PARTY}/Dear-ImGui"
     "${THIRD_PARTY}/rlImGui"
     "${THIRD_PARTY}/rlImGui/extras"

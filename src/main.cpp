@@ -1,5 +1,4 @@
 #include "raylib.h"
-#include "raylib-cpp.hpp"
 #include "game.hpp"
 #include "global_defines.hpp"
 #include "brrrr_node.hpp"
@@ -13,19 +12,16 @@ int main(int argc, char** argv)
 {
     int screenWidth = 1280;
     int screenHeight = 720;
-    int PIXELS_PER_METER = 32;
 
     SetConfigFlags(FLAG_WINDOW_RESIZABLE);
-    raylib::Window window(screenWidth, screenHeight, "brrrr");
+    InitWindow(screenWidth, screenHeight, "brrrr");
 
-    //SetTargetFPS(60);
-
-    raylib::Camera2D cam({0.0f, 0.0f}, {0.0f, 0.0f}, 0.0f, 1.0f);
+    SetTargetFPS(60);
 
     unsigned int last_screen_width = GetScreenWidth();
     unsigned int last_screen_height = GetScreenHeight();
 
-    Game game(cam, &last_screen_width, &last_screen_height, &PIXELS_PER_METER);  
+    Game game(&last_screen_width, &last_screen_height);  
     game.Init();
 
     MyGUI gui(true, &game);
@@ -42,7 +38,7 @@ int main(int argc, char** argv)
     double delta_time;
     time_stamp_old = timer.now();
 
-    while (!window.ShouldClose())
+    while (!WindowShouldClose())
     {
         time_stamp_now = timer.now();
         using ms = std::chrono::duration<float, std::milli>;
@@ -55,18 +51,15 @@ int main(int argc, char** argv)
         game.Update(delta_time);
         
         BeginDrawing();
-        BeginMode2D(cam);
         ClearBackground(WHITE);
         game.Render();
         DrawFPS(0, 0);
-        EndMode2D();
         gui.Render();
         EndDrawing();
         game.Post_Update();
     }
 
-    // UnloadTexture() and CloseWindow() are called automatically.
-
+    CloseWindow();
     rclcpp::shutdown();
 
     return 0;
