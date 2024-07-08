@@ -102,7 +102,7 @@ void MyGUI::Render_Game_Variables_Window()
 {
     ImGui::Begin("Parameters");
 
-    ImGui::SliderInt("Number of boids", &game->number_of_boids, 0, game->MAX_NUMBER_OF_BOIDS); 
+    ImGui::SliderInt("Number of boids", &game->number_of_boids, 0, MAX_NUMBER_OF_BOIDS); 
     ImGui::SameLine();
     HelpMarker("Number of boids that are visualized, if reduced, it will remove boids, if increased, it will spawn boids on random location on the screen.");
 
@@ -179,7 +179,7 @@ void MyGUI::Render_Individual_Boat_Draw_Settings()
     ImGui::SameLine();
     if (ImGui::Button("^ all"))
     {
-        for (unsigned int i = 0; i < game->MAX_NUMBER_OF_BOIDS; i++)
+        for (unsigned int i = 0; i < MAX_NUMBER_OF_BOIDS; i++)
         {
             game->draw_boids_cohesion_visual_field[i] ^= 1;
             game->draw_boids_alignment_visual_field[i] ^= 1;
@@ -193,7 +193,7 @@ void MyGUI::Render_Individual_Boat_Draw_Settings()
     ImGui::SameLine();
     if (ImGui::Button("^ all visual field ranges"))
     {
-        for (unsigned int i = 0; i < game->MAX_NUMBER_OF_BOIDS; i++)
+        for (unsigned int i = 0; i < MAX_NUMBER_OF_BOIDS; i++)
         {
             game->draw_boids_cohesion_visual_field[i] ^= 1;
             game->draw_boids_alignment_visual_field[i] ^= 1;
@@ -203,7 +203,7 @@ void MyGUI::Render_Individual_Boat_Draw_Settings()
     ImGui::SameLine();
     if (ImGui::Button("^ all accelerations"))
     {
-        for (unsigned int i = 0; i < game->MAX_NUMBER_OF_BOIDS; i++)
+        for (unsigned int i = 0; i < MAX_NUMBER_OF_BOIDS; i++)
         {
             game->draw_boids_cohesion_acceleration_vec[i] ^= 1;
             game->draw_boids_alignment_acceleration_vec[i] ^= 1;
@@ -216,7 +216,7 @@ void MyGUI::Render_Individual_Boat_Draw_Settings()
     ImGui::SameLine();
     if (ImGui::Button("- all"))
     {
-        for (unsigned int i = 0; i < game->MAX_NUMBER_OF_BOIDS; i++)
+        for (unsigned int i = 0; i < MAX_NUMBER_OF_BOIDS; i++)
         {
             game->draw_boids_cohesion_visual_field[i] = false;
             game->draw_boids_alignment_visual_field[i] = false;
@@ -230,7 +230,7 @@ void MyGUI::Render_Individual_Boat_Draw_Settings()
     ImGui::SameLine();
     if (ImGui::Button("- all visual field ranges"))
     {
-        for (unsigned int i = 0; i < game->MAX_NUMBER_OF_BOIDS; i++)
+        for (unsigned int i = 0; i < MAX_NUMBER_OF_BOIDS; i++)
         {
             game->draw_boids_cohesion_visual_field[i] = false;
             game->draw_boids_alignment_visual_field[i] = false;
@@ -240,7 +240,7 @@ void MyGUI::Render_Individual_Boat_Draw_Settings()
     ImGui::SameLine();
     if (ImGui::Button("- all accelerations"))
     {
-        for (unsigned int i = 0; i < game->MAX_NUMBER_OF_BOIDS; i++)
+        for (unsigned int i = 0; i < MAX_NUMBER_OF_BOIDS; i++)
         {
             game->draw_boids_cohesion_acceleration_vec[i] = false;
             game->draw_boids_alignment_acceleration_vec[i] = false;
@@ -253,7 +253,7 @@ void MyGUI::Render_Individual_Boat_Draw_Settings()
     ImGui::SameLine();
     if (ImGui::Button("+ all"))
     {
-        for (unsigned int i = 0; i < game->MAX_NUMBER_OF_BOIDS; i++)
+        for (unsigned int i = 0; i < MAX_NUMBER_OF_BOIDS; i++)
         {
             game->draw_boids_cohesion_visual_field[i] = true;
             game->draw_boids_alignment_visual_field[i] = true;
@@ -267,7 +267,7 @@ void MyGUI::Render_Individual_Boat_Draw_Settings()
     ImGui::SameLine();
     if (ImGui::Button("+ all visual field ranges"))
     {
-        for (unsigned int i = 0; i < game->MAX_NUMBER_OF_BOIDS; i++)
+        for (unsigned int i = 0; i < MAX_NUMBER_OF_BOIDS; i++)
         {
             game->draw_boids_cohesion_visual_field[i] = true;
             game->draw_boids_alignment_visual_field[i] = true;
@@ -277,7 +277,7 @@ void MyGUI::Render_Individual_Boat_Draw_Settings()
     ImGui::SameLine();
     if (ImGui::Button("+ all accelerations"))
     {
-        for (unsigned int i = 0; i < game->MAX_NUMBER_OF_BOIDS; i++)
+        for (unsigned int i = 0; i < MAX_NUMBER_OF_BOIDS; i++)
         {
             game->draw_boids_cohesion_acceleration_vec[i] = true;
             game->draw_boids_alignment_acceleration_vec[i] = true;
@@ -290,74 +290,74 @@ void MyGUI::Render_Individual_Boat_Draw_Settings()
 
     ImGui::Text("Cohesion ");
     if (ImGui::Button("^ all visual field coh"))
-        for (unsigned int i = 0; i < game->MAX_NUMBER_OF_BOIDS; i++)
+        for (unsigned int i = 0; i < MAX_NUMBER_OF_BOIDS; i++)
             game->draw_boids_cohesion_visual_field[i] ^= 1;
     ImGui::SameLine();
     if (ImGui::Button("- all visual field coh"))
-        for (unsigned int i = 0; i < game->MAX_NUMBER_OF_BOIDS; i++)
+        for (unsigned int i = 0; i < MAX_NUMBER_OF_BOIDS; i++)
             game->draw_boids_cohesion_visual_field[i] = false;
     ImGui::SameLine();
     if (ImGui::Button("+ all visual field coh"))
-        for (unsigned int i = 0; i < game->MAX_NUMBER_OF_BOIDS; i++)
+        for (unsigned int i = 0; i < MAX_NUMBER_OF_BOIDS; i++)
             game->draw_boids_cohesion_visual_field[i] = true;
     if (ImGui::Button("^ all acceleration coh"))
-        for (unsigned int i = 0; i < game->MAX_NUMBER_OF_BOIDS; i++)
+        for (unsigned int i = 0; i < MAX_NUMBER_OF_BOIDS; i++)
             game->draw_boids_cohesion_acceleration_vec[i] ^= 1;
     ImGui::SameLine();
     if (ImGui::Button("- all acceleration coh"))
-        for (unsigned int i = 0; i < game->MAX_NUMBER_OF_BOIDS; i++)
+        for (unsigned int i = 0; i < MAX_NUMBER_OF_BOIDS; i++)
             game->draw_boids_cohesion_acceleration_vec[i] = false;
     ImGui::SameLine();
     if (ImGui::Button("+ all acceleration coh"))
-        for (unsigned int i = 0; i < game->MAX_NUMBER_OF_BOIDS; i++)
+        for (unsigned int i = 0; i < MAX_NUMBER_OF_BOIDS; i++)
             game->draw_boids_cohesion_acceleration_vec[i] = true;
    
     ImGui::Text("Avoidence");
     if (ImGui::Button("^ all visual field avo"))
-        for (unsigned int i = 0; i < game->MAX_NUMBER_OF_BOIDS; i++)
+        for (unsigned int i = 0; i < MAX_NUMBER_OF_BOIDS; i++)
             game->draw_boids_avoidence_visual_field[i] ^= 1;
     ImGui::SameLine();
     if (ImGui::Button("- all visual field avo"))
-        for (unsigned int i = 0; i < game->MAX_NUMBER_OF_BOIDS; i++)
+        for (unsigned int i = 0; i < MAX_NUMBER_OF_BOIDS; i++)
             game->draw_boids_avoidence_visual_field[i] = false;
     ImGui::SameLine();
     if (ImGui::Button("+ all visual field avo"))
-        for (unsigned int i = 0; i < game->MAX_NUMBER_OF_BOIDS; i++)
+        for (unsigned int i = 0; i < MAX_NUMBER_OF_BOIDS; i++)
             game->draw_boids_avoidence_visual_field[i] = true;
     if (ImGui::Button("^ all acceleration avo"))
-        for (unsigned int i = 0; i < game->MAX_NUMBER_OF_BOIDS; i++)
+        for (unsigned int i = 0; i < MAX_NUMBER_OF_BOIDS; i++)
             game->draw_boids_avoidence_acceleration_vec[i] ^= 1;
     ImGui::SameLine();
     if (ImGui::Button("- all acceleration avo"))
-        for (unsigned int i = 0; i < game->MAX_NUMBER_OF_BOIDS; i++)
+        for (unsigned int i = 0; i < MAX_NUMBER_OF_BOIDS; i++)
             game->draw_boids_avoidence_acceleration_vec[i] = false;
     ImGui::SameLine();
     if (ImGui::Button("+ all acceleration avo"))
-        for (unsigned int i = 0; i < game->MAX_NUMBER_OF_BOIDS; i++)
+        for (unsigned int i = 0; i < MAX_NUMBER_OF_BOIDS; i++)
             game->draw_boids_avoidence_acceleration_vec[i] = true;
 
     ImGui::Text("Alignment");
     if (ImGui::Button("^ all visual field ali"))
-        for (unsigned int i = 0; i < game->MAX_NUMBER_OF_BOIDS; i++)
+        for (unsigned int i = 0; i < MAX_NUMBER_OF_BOIDS; i++)
             game->draw_boids_alignment_visual_field[i] ^= 1;
     ImGui::SameLine();
     if (ImGui::Button("- all visual field ali"))
-        for (unsigned int i = 0; i < game->MAX_NUMBER_OF_BOIDS; i++)
+        for (unsigned int i = 0; i < MAX_NUMBER_OF_BOIDS; i++)
             game->draw_boids_alignment_visual_field[i] = false;
     ImGui::SameLine();
     if (ImGui::Button("+ all visual field ali"))
-        for (unsigned int i = 0; i < game->MAX_NUMBER_OF_BOIDS; i++)
+        for (unsigned int i = 0; i < MAX_NUMBER_OF_BOIDS; i++)
             game->draw_boids_alignment_visual_field[i] = true;
     if (ImGui::Button("^ all acceleration ali"))
-        for (unsigned int i = 0; i < game->MAX_NUMBER_OF_BOIDS; i++)
+        for (unsigned int i = 0; i < MAX_NUMBER_OF_BOIDS; i++)
             game->draw_boids_alignment_acceleration_vec[i] ^= 1;
     ImGui::SameLine();
     if (ImGui::Button("- all acceleration ali"))
-        for (unsigned int i = 0; i < game->MAX_NUMBER_OF_BOIDS; i++)
+        for (unsigned int i = 0; i < MAX_NUMBER_OF_BOIDS; i++)
             game->draw_boids_alignment_acceleration_vec[i] = false;
     ImGui::SameLine();
     if (ImGui::Button("+ all acceleration ali"))
-        for (unsigned int i = 0; i < game->MAX_NUMBER_OF_BOIDS; i++)
+        for (unsigned int i = 0; i < MAX_NUMBER_OF_BOIDS; i++)
             game->draw_boids_alignment_acceleration_vec[i] = true;
 
     ImGui::NewLine();

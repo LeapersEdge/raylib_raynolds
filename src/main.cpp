@@ -4,6 +4,7 @@
 #include "brrrr_node.hpp"
 #include "MyGUI.h"
 #include <chrono>
+#include <cstdio>
 #include <future>
 
 void spin(rclcpp::executors::MultiThreadedExecutor* executor);
@@ -59,6 +60,7 @@ int main(int argc, char** argv)
         game.Post_Update();
     }
 
+    game.Shutdown();
     CloseWindow();
     rclcpp::shutdown();
 

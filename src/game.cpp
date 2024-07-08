@@ -35,6 +35,21 @@ void Game::Init()
         boids[i].position = (Vector2){0.0f,0.0f};
         boids[i].theta = 0.0;
     }
+
+    boid_instanced_transforms = (Matrix *)RL_CALLOC(MAX_NUMBER_OF_BOIDS, sizeof(Matrix));   // Pre-multiplied transformations passed to rlgl
+    
+    boid_draw_instanced_shader = LoadShader(SHADERS "boid_vertex.glsl", SHADERS "boid_fragment.glsl");
+    boid_draw_instanced_shader.locs[SHADER_LOC_MATRIX_MODEL] = GetShaderLocationAttrib(boid_draw_instanced_shader, "instance_transform");
+
+    boid_instanced_material = LoadMaterialDefault();
+    boid_instanced_material.shader = boid_draw_instanced_shader;
+    boid_instanced_material.maps[MATERIAL_MAP_DIFFUSE].color = RED;
+}
+
+void Game::Shutdown()
+{
+    UnloadShader(boid_draw_instanced_shader);
+    RL_FREE(boid_instanced_transforms);    // Free transforms
 }
 
 void Game::Update(double delta_time)

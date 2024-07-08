@@ -1,8 +1,8 @@
 #pragma once
 
+#include "global_defines.hpp"
 #include "boid.hpp"
 #include "debug.hpp"
-#include "global_defines.hpp"
 #include "raylib.h"
 #include <cmath>
 #include <vector>
@@ -20,8 +20,6 @@ public:
     void Render();
     void Post_Update();
 public:
-    static constexpr int MAX_NUMBER_OF_BOIDS = 100;
-    
     // variables for GUI
     int PIXELS_PER_METER = 32;
     
@@ -70,6 +68,10 @@ private:
 
     // user variables
     Boid boids[MAX_NUMBER_OF_BOIDS];
+
+    Shader boid_draw_instanced_shader;
+    Matrix* boid_instanced_transforms;
+    Material boid_instanced_material;
 
     unsigned int last_number_of_boids = 1;
     void Adjust_Number_Of_Boids();

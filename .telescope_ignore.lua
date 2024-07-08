@@ -1,6 +1,6 @@
 return {
     ignore_folders = {
-        "assets",
+        "assets/textures",
         "third_party",
         "build"
     }

@@ -29,7 +29,8 @@ file(GLOB_RECURSE MY_SOURCES CONFIGURE_DEPENDS
 
 add_executable(raylib-raynolds "${MY_SOURCES}")
 
-target_compile_definitions(raylib-raynolds PUBLIC ASSETS="${CMAKE_CURRENT_SOURCE_DIR}/assets/")
+target_compile_definitions(raylib-raynolds PUBLIC TEXTURES="${CMAKE_CURRENT_SOURCE_DIR}/assets/textures/")
+target_compile_definitions(raylib-raynolds PUBLIC SHADERS="${CMAKE_CURRENT_SOURCE_DIR}/assets/shaders/")
 target_link_libraries(raylib-raynolds raylib)
 
 ament_target_dependencies(raylib-raynolds
